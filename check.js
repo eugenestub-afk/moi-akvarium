@@ -46,7 +46,7 @@ const T = {
     await p.waitForTimeout(700); await shot('6-kinds');
     const g = await p.locator('#tank').boundingBox(), xs = async () => (await store(p)).fish.filter(f => f.kind !== 'crab').map(f => f.x), was = await xs();
     for (let n = 0; n < 12 && String(await xs()) === String(was); n++) { // краб может загородить дом, тогда пробуем ещё раз
-      const x = g.x + g.width * (.04 + was[1] * .92), y = g.y + g.height * .82; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + (was[1] > .45 ? -90 : 90), y, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(400);
+      const x = g.x + g.width * (.04 + was[1] * .92) + [0, -26, 26][n % 3], y = g.y + g.height * .82; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + (was[1] > .45 ? -90 : 90), y, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(400);
     }
     assert.notDeepEqual(await xs(), was, 'украшение сдвинуто');
     await p.click('#bFeed'); await p.click('#bFeed'); await until(p, () => JSON.parse(localStorage['my-aquarium-1']).fish.filter(f => f.fed > 0).length >= 4); // едят и рыбки, и краб
@@ -65,13 +65,24 @@ const T = {
     assert(!(await store(p)).fish.some(f => f.kind === 'wear')); await p.click('#dWear [data-close]'); await p.waitForTimeout(300);
     await p.click('#bShop'); await p.click('[data-tab=hats]'); await p.locator('#goods li', { hasText: 'Свой наряд' }).locator('button').click(); assert.equal(await p.getAttribute('[data-kind=wear]', 'aria-pressed'), 'true');
   },
-  async game(p, shot) { // мини-игра: жемчужины, якоря, рекорд, звук
+  async game(p, shot) { // мини-игра: ракушки, якоря, рекорд, звук
     await p.waitForTimeout(900); await p.click('#bSound'); assert.equal(await p.getAttribute('#bSound', 'aria-pressed'), 'false'); await p.click('#bSound');
     await p.click('#bPlay'); await shot('20-game-start'); await p.click('#gWho'); await p.click('#gGo');
     for (let i = 0; i < 90 && await p.isHidden('#gPanel'); i++) { await p.mouse.move(i % 2 ? 60 : 330, 600, { steps: 6 }); await p.waitForTimeout(60); if (i === 30) await shot('21-game') }
     await p.waitForFunction(() => !document.getElementById('gPanel').hidden, null, { timeout: 45000 }); await shot('22-game-end');
-    const n = +await p.textContent('#gScore'), s = await store(p); assert(n > 0); assert.equal(s.coins, n); assert.equal(s.best, n);
-    await p.click('#gGo'); assert.equal(await p.textContent('#gScore'), '0'); await p.click('#dGame [data-close]'); await p.waitForTimeout(300); assert.equal((await store(p)).coins, n); assert.equal(await p.textContent('#coins'), String(n));
+    const n = +await p.textContent('#gScore'), s = await store(p); assert(n > 0); assert.equal(s.sh, n); assert.equal(s.coins, 0, 'жемчужины мини-игра не даёт'); assert.equal(s.best, n);
+    await p.click('#gGo'); assert.equal(await p.textContent('#gScore'), '0'); await p.click('#dGame [data-close]'); await p.waitForTimeout(300); assert.equal((await store(p)).sh, n); assert.equal(await p.textContent('#shells'), String(n));
+  },
+  async cases(p, shot) { // сундуки: без повторов, вещь не теряется, ракушки не превращаются в жемчужины
+    await p.waitForTimeout(900); await shot('26-main'); await p.click('#bCase'); await shot('27-cases'); const open = n => p.locator('#trunks button').nth(n).click();
+    for (let i = 0; i < 6; i++) { await open(0); if (i === 0) { assert.equal(await p.locator('#loots button').count(), 0, 'без спойлера'); await shot('28-shake') } if (i % 2) await p.click('#lOk'); await until(p, () => dLoot.className === 'won'); assert((await p.locator('#dLoot').boundingBox()).height < 600); if (i < 2) { await p.waitForTimeout(500); await shot('29-won' + i) } await p.click('#lOk') }
+    let s = await store(p); assert.equal(s.sh, 50); assert.equal(new Set(s.own).size, 6); assert.equal(s.own.length, 6); assert(await p.locator('#trunks button').first().isDisabled());
+    await open(1); assert.equal((await store(p)).own.length, 7, 'вещь записана до конца анимации'); await p.reload(); await enter(p); await p.click('#bCase'); s = await store(p); assert.equal(s.sh, 0); assert.equal(s.own.length, 7);
+    await open(1); assert.match(await p.textContent('#toast'), /Не хватает ракушек: 50/); assert.equal((await store(p)).own.length, 7); await p.waitForTimeout(300); await p.evaluate(() => loots.scrollIntoView()); await shot('30-collection');
+    await p.locator('#loots button', { hasText: 'Поставить' }).click(); s = await store(p); assert.equal(s.fish.filter(f => f.kind === 'shop').length, 1); await p.waitForTimeout(700); await shot('31-placed');
+    await p.click('#bList'); const b = p.locator('#list li').last().locator('button').last(); await b.click(); await b.click(); s = await store(p); assert.equal(s.coins, 0); assert.equal(s.fish.length, 0); await p.click('#dList [data-close]');
+    await p.click('#bCase'); await p.locator('#loots button', { hasText: 'Поставить' }).click(); assert.equal((await store(p)).fish.length, 1, 'вещь можно вернуть из коллекции');
+    await p.click('#bCase'); await p.locator('#loots button', { hasText: 'Надеть' }).last().click(); await p.locator('#list .wear').first().click(); assert.equal(await p.locator('#wears li').count(), 7); await p.locator('#wears li', { hasText: 'Корона Нептуна' }).locator('.pic').click(); await shot('32-crown');
   },
   async menu(p, shot) { // меню: войти, выйти, новый аквариум рядом со старым, удалить
     await p.waitForTimeout(900); await shot('23-menu-first'); await enter(p); assert(await p.isHidden('#dAcc'));
@@ -109,7 +120,7 @@ const T = {
     // новое устройство: всё приходит из базы, второй аквариум удаляется и там
     await p.click('#bMe'); await p.click('#newAcc'); await p.fill('#cName', 'Второй'); await p.click('#cNext'); const second = await p.evaluate(() => JSON.parse(localStorage['my-aquarium-accounts']).cur);
     await p.click('#bShop'); await p.click('[data-tab=hats]'); await buy('Бантик'); await p.click('#dShop [data-close]'); await p.waitForTimeout(4200);
-    await p.evaluate(() => { const d = localStorage.fakeDb; localStorage.clear(); localStorage.fakeDb = d }); await p.reload(); await until(p, () => document.querySelectorAll('#accs .pic').length === 2); await until(p, () => accs.textContent.includes('45 жемчужин')); await enter(p); await until(p, () => coins.textContent === '45');
+    await p.evaluate(() => { const d = localStorage.fakeDb; localStorage.clear(); localStorage.fakeDb = d }); await p.reload(); await until(p, () => document.querySelectorAll('#accs .pic').length === 2); await until(p, () => accs.textContent.includes('45 жемчужин')); await enter(p); await until(p, () => coins.textContent === '45' && shells.textContent === '60');
     s = await store(p); assert(s.fish.some(f => f.name === 'Адмирал' && f.hat)); assert.equal(s.scene, 3); assert.equal(s.fish.filter(f => f.kind === 'shop').length, 1);
     await p.click('#bMe'); const del = p.locator('#accs li').nth(1).locator('button').last(); await del.click(); await del.click();
     await until(p, id => !localStorage.fakeDb.includes('/lists/p' + id), second); await p.reload(); await p.waitForTimeout(500); assert.equal(await p.locator('#accs .pic').count(), 1);
@@ -127,7 +138,7 @@ const T = {
     try { await f(p, n => out && p.screenshot({ path: path.join(out, n + '.png') })); assert.deepEqual(errs, []); console.log('OK', f.name, arg.old ? 'old' : ''); return true } catch (e) { console.error('FAIL', f.name, errs, e.stack.split('\n').slice(0, 6).join('\n')); return false }
   };
   const old1 = { id: 'f1', name: 'Старая', ops: JSON.stringify([{ k: 'pen', c: '#e8452f', w: 30, p: [100, 200, 300, 150, 500, 220] }]), fed: 7, last: 1 };
-  const ok = await Promise.all([run(T.tutorial, {}), run(T.kinds, { old: true, local: { 'my-aquarium-1': DONE } }), run(T.game, { local: { 'my-aquarium-1': DONE } }), run(T.menu, { local: { 'my-aquarium-1': DONE } }), run(T.wear, { local: { 'my-aquarium-1': DONE } }), run(T.live, { local: { 'my-aquarium-1': DONE } }), run(T.shop, { seed: {}, local: { 'my-aquarium-1': { ...DONE, coins: 200 } } }),
+  const ok = await Promise.all([run(T.tutorial, {}), run(T.kinds, { old: true, local: { 'my-aquarium-1': DONE } }), run(T.game, { local: { 'my-aquarium-1': DONE } }), run(T.cases, { local: { 'my-aquarium-1': { ...DONE, sh: 350 } } }), run(T.menu, { local: { 'my-aquarium-1': DONE } }), run(T.wear, { local: { 'my-aquarium-1': DONE } }), run(T.live, { local: { 'my-aquarium-1': DONE } }), run(T.shop, { seed: {}, local: { 'my-aquarium-1': { ...DONE, coins: 200, sh: 60 } } }),
     run(T.upgrade, { seed: { 'data/users/me/f1': old1, 'data/users/me/settings': { id: 'settings', scene: 1, gone: '[]', tut: 99 } } })]);
   await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();
