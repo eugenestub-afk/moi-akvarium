@@ -129,6 +129,7 @@ dialog button[aria-pressed=true]{background:#c9361f;color:#fff}
 #pad{border:6px solid #c98a52;background:#eefaf8}
 h2:focus{outline:0;box-shadow:none}
 #shopHint{font-weight:700}
+#ver{flex:1;min-width:0;width:auto;font-size:16px;color:var(--ink)}#vers .row{flex-wrap:nowrap}
 .banned .pic{filter:grayscale(1);opacity:.6}
 #accs img{width:100%;height:auto;aspect-ratio:400/260;margin:0;border-radius:16px;border-width:6px;object-fit:cover}
 #accs small{font-size:14px;line-height:1.3}
@@ -254,6 +255,7 @@ h2:focus{outline:0;box-shadow:none}
   <div class="row bar"><h2 tabindex="-1" autofocus>Мои аквариумы</h2><button id="again">Обучение</button></div>
   <p>Выбери аквариум или сделай новый. Всё сохраняется само.</p>
   <ul id="accs" class="cards"></ul>
+  <form id="vers" class="note"><label for="ver"><b>Версия игры</b></label><div class="row"><select id="ver" class="nm"></select><button class="go">Открыть</button></div><p id="verT"></p></form>
 </div></dialog>
 
 <dialog id="dWall" aria-label="Обои для телефона"><div class="in">
@@ -1022,6 +1024,12 @@ $('gift').onsubmit=e=>{e.preventDefault();takeCode($('code').value)};
 for(const sh of[0,1])$(sh?'codeM':'codeP').onclick=()=>{const n=giftN();$('devCode').textContent=makeCode(n,sh);$('devCode').hidden=$('devCopy').hidden=false};
 $('devCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('devCode').textContent);toast('Код скопирован')}catch{toast('Выдели код и скопируй')}};
 $('bDev').onclick=()=>{dev();openD('dDev')};
+
+/* ---------- Прошлые версии: готовые страницы old/N.html, делает old/make.sh ---------- */
+const VERS=['Самая первая','Наряды и живые обои','Дно океана и мини-игра','Меню аквариумов','Ракушки и сундуки','Новая, объёмная'];
+VERS.forEach((n,i)=>$('ver').prepend(new Option((i+1)+'. '+n,i+1)));$('ver').selectedIndex=0;
+const verText=()=>{const now=+$('ver').value===VERS.length;$('verT').textContent=now?'Сейчас открыта эта версия.':'Там будет копия твоих аквариумов. Здесь ничего не изменится.';$('vers').querySelector('button').disabled=now};
+$('ver').onchange=verText;verText();$('vers').onsubmit=e=>{e.preventDefault();location.href='old/'+$('ver').value+'.html'};
 
 /* ---------- Старт ---------- */
 if(!$('dDraw').showModal)document.documentElement.classList.add('old');

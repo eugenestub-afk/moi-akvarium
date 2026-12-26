@@ -96,6 +96,17 @@ const T = {
     await p.click('#bShop'); const send = async v => { await p.fill('#code', v); await p.click('#gift button') }; await send(code.replace('M70', 'M90')); assert.match(await p.textContent('#toast'), /нет/);
     await send(code.toLowerCase().replace('m', 'м')); s = await store(p, id); assert.equal(s.sh, 140); await send(code); assert.match(await p.textContent('#toast'), /уже/); assert.equal((await store(p, id)).sh, 140);
   },
+  async versions(p, shot) { // каждая старая версия открывается с копией рыбок и не трогает новые сохранения
+    await p.waitForTimeout(600); assert(await p.locator('#vers button').isDisabled()); await p.evaluate(() => vers.scrollIntoView()); await shot('36-versions');
+    const was = await p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^my-aquarium-(1|accounts)$/.test(k)).sort()));
+    for (let v = 1; v <= 5; v++) {
+      await p.selectOption('#ver', String(v)); await p.click('#vers .go'); await p.waitForURL('**/old/' + v + '.html'); await p.waitForTimeout(900); if (v > 3) { await shot('37-old-menu' + v); await enter(p) } await p.waitForTimeout(500); await shot('37-old' + v);
+      await p.click('#bList'); assert((await p.locator('#list .nm').evaluateAll(l => l.map(i => i.value))).includes('Моя'), 'рыбка есть в версии ' + v); assert.equal(await p.locator('#list li').count(), 4, 'лишних жителей нет в версии ' + v); await p.locator('#list .nm').first().fill('Старик'); await p.locator('#list .nm').first().press('Enter'); await p.click('#dList [data-close]');
+      await p.locator('main .oldv').click(); await p.waitForURL(u => u.pathname === '/'); await p.waitForTimeout(300);
+    }
+    assert.equal(await p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^my-aquarium-(1|accounts)$/.test(k)).sort())), was, 'новые сохранения целы');
+    await p.goto(p.url() + 'old/1.html'); await p.waitForTimeout(900); await p.click('#bList'); assert((await p.locator('#list .nm').evaluateAll(l => l.map(i => i.value))).includes('Старик'), 'старая версия помнит своё');
+  },
   async menu(p, shot) { // меню: войти, выйти, новый аквариум рядом со старым, удалить
     await p.waitForTimeout(900); await shot('23-menu-first'); await enter(p); assert(await p.isHidden('#dAcc'));
     await p.click('#bDraw'); await pen(p, ring(320, 220, 120, 80)); await p.fill('#name', 'Первая'); await p.click('#done'); await p.click('#bMe'); assert(await p.isVisible('#dAcc'));
@@ -143,14 +154,14 @@ const T = {
   }
 };
 (async () => {
-  const srv = http.createServer((q, r) => { if (q.url !== '/') { r.statusCode = 404; return r.end() } r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8').replace('PLAY=40', 'PLAY=9')) }).listen(0), b = await chromium.launch();
+  const srv = http.createServer((q, r) => { const old = /^\/old\/\d\.html$/.test(q.url); if (q.url !== '/' && !old) { r.statusCode = 404; return r.end() } r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(path.join(__dirname, old ? q.url : 'index.html'), 'utf8').replace('PLAY=40', 'PLAY=9')) }).listen(0), b = await chromium.launch();
   const run = async (f, arg) => {
     const c = await b.newContext({ viewport: { width: 390, height: 780 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 2 }), p = await c.newPage(), errs = [];
-    p.setDefaultTimeout(12000); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(fake, arg); await p.goto('http://localhost:' + srv.address().port); assert(await p.isVisible('#dAcc'), 'сначала меню'); if (f !== T.menu) await enter(p);
+    p.setDefaultTimeout(12000); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(fake, arg); await p.goto('http://localhost:' + srv.address().port); assert(await p.isVisible('#dAcc'), 'сначала меню'); if (f !== T.menu && f !== T.versions) await enter(p);
     try { await f(p, n => out && p.screenshot({ path: path.join(out, n + '.png') })); assert.deepEqual(errs, []); console.log('OK', f.name, arg.old ? 'old' : ''); return true } catch (e) { console.error('FAIL', f.name, errs, e.stack.split('\n').slice(0, 6).join('\n')); return false }
   };
   const old1 = { id: 'f1', name: 'Старая', ops: JSON.stringify([{ k: 'pen', c: '#e8452f', w: 30, p: [100, 200, 300, 150, 500, 220] }]), fed: 7, last: 1 };
-  const ok = await Promise.all([run(T.tutorial, {}), run(T.kinds, { old: true, local: { 'my-aquarium-1': DONE } }), run(T.game, { local: { 'my-aquarium-1': DONE } }), run(T.cases, { local: { 'my-aquarium-1': { ...DONE, sh: 350 } } }), run(T.dev, { local: { 'my-aquarium-1': DONE } }), run(T.menu, { local: { 'my-aquarium-1': DONE } }), run(T.wear, { local: { 'my-aquarium-1': DONE } }), run(T.live, { local: { 'my-aquarium-1': DONE } }), run(T.shop, { seed: {}, local: { 'my-aquarium-1': { ...DONE, coins: 200, sh: 60 } } }),
+  const ok = await Promise.all([run(T.tutorial, {}), run(T.kinds, { old: true, local: { 'my-aquarium-1': DONE } }), run(T.game, { local: { 'my-aquarium-1': DONE } }), run(T.cases, { local: { 'my-aquarium-1': { ...DONE, sh: 350 } } }), run(T.dev, { local: { 'my-aquarium-1': DONE } }), run(T.versions, { local: { 'my-aquarium-1': { ...DONE, sh: 77, own: ['neptune'], fish: [{ ...old1, id: 'a1', name: 'Моя', hat: 'neptune' }, { ...old1, id: 'a2', kind: 'wear', name: 'Шляпа' }] } } }), run(T.menu, { local: { 'my-aquarium-1': DONE } }), run(T.wear, { local: { 'my-aquarium-1': DONE } }), run(T.live, { local: { 'my-aquarium-1': DONE } }), run(T.shop, { seed: {}, local: { 'my-aquarium-1': { ...DONE, coins: 200, sh: 60 } } }),
     run(T.upgrade, { seed: { 'data/users/me/f1': old1, 'data/users/me/settings': { id: 'settings', scene: 1, gone: '[]', tut: 99 } } })]);
   await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();
