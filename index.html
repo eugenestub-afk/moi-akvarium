@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Мой аквариум</title>
-<meta name="claude:search" content="Игра-аквариум на русском: рисуешь рыбку, медузу, краба, растение или домик, и рисунок оживает в аквариуме. Жителей кормят, гладят, называют и наряжают, за заботу дают жемчужины, на них в магазине покупают скалы, кораллы, шляпы и фоны. Наряды и украшения можно рисовать самому. Есть обучение, аккаунты для нескольких игроков и живые обои: режим во весь экран и видео. Яркий игрушечный аквариум с красной крышкой. Fish tank drawing game, virtual pet, draw your own fish.">
+<meta name="claude:search" content="Игра-аквариум на русском: рисуешь рыбку, медузу, краба, растение или домик, и рисунок оживает в аквариуме. Жителей кормят, гладят, называют и наряжают, за заботу дают жемчужины, на них в магазине покупают скалы, кораллы, шляпы и фоны. Наряды и украшения можно рисовать самому. Есть мини-игра, где рыбка ловит жемчужины, звуки, обучение, аккаунты для нескольких игроков и живые обои: режим во весь экран и видео. Меню оформлены как дно океана с якорями и иллюминаторами. Fish tank drawing game, virtual pet, draw your own fish.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#e8452f">
+<meta name="theme-color" content="#a5683b">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Аквариум">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@400;700&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{color-scheme:light;--red:#e8452f;--deep:#a92817;--ink:#0b3040;--paper:#fffdf7;--water:#0c8ba3;--sun:#ffd34d}
+:root{color-scheme:light;--red:#a5683b;--deep:#5f3519;--ink:#0b3040;--paper:#fffdf7;--water:#0c8ba3;--sun:#ffd34d}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;display:flex;flex-direction:column;background:var(--red);color:var(--ink);font:17px/1.4 "Balsamiq Sans","Comic Sans MS",system-ui,sans-serif;overflow:hidden}
@@ -100,12 +100,59 @@ h1 small{display:block;font-size:14px;font-weight:400;line-height:1.3;white-spac
 .side p{font-size:16px}
 @media(max-width:430px){.wall{grid-template-columns:minmax(0,1fr)}.phone{width:min(56vw,30vh);margin:auto}.phone span{font-size:32px}}
 [hidden]{display:none!important}
+
+/* Дно океана: доски, канат, якоря, иллюминаторы */
+:root{--wood:repeating-linear-gradient(#0000 0 24px,#4a281455 24px 26px),repeating-linear-gradient(90deg,#ffffff0d 0 3px,#0000 3px 17px,#0000000d 17px 20px,#0000 20px 43px);
+--rope:repeating-linear-gradient(115deg,#f0dcae 0 7px,#b98f58 7px 10px);
+--anchor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff1d0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='4.500' r='2.300'/%3E%3Cpath d='M12 7v14M8 10h8M3.500 13.500c0 5 4 7.500 8.500 7.500s8.500-2.500 8.500-7.500M1.800 15.800l1.700-2.600 2.700 1.700M22.200 15.800l-1.700-2.600-2.700 1.700'/%3E%3C/svg%3E")}
+body{background-image:var(--wood)}
+header{box-shadow:none;padding-bottom:18px;position:relative}
+header::after,footer::before,.bar::after{content:"";position:absolute;left:0;right:0;height:7px;background:var(--rope)}
+header::after,.bar::after{bottom:0}
+footer{box-shadow:none;position:relative;padding-top:18px}
+footer::before{top:0}
+footer button{background:#fff4dc}
+h1{display:flex;flex-direction:column;justify-content:center;padding-left:42px;min-height:44px;position:relative;text-shadow:0 2px #4a2814}
+h1::before,.bar h2::before{content:"";background:var(--anchor) center/contain no-repeat;transform-origin:50% 10%;animation:sway 3.2s ease-in-out infinite alternate}
+h1::before{position:absolute;left:0;top:50%;width:34px;height:34px;margin-top:-17px}
+@keyframes sway{from{transform:rotate(-11deg)}to{transform:rotate(11deg)}}
+dialog{color:#fff;background:#0a4a70 linear-gradient(#1597b0,#0c6288 45%,#083a5e);background:var(--sea) center bottom/cover no-repeat,linear-gradient(#1597b0,#0c6288 45%,#083a5e)}
+dialog button,dialog input,.cards li,#accs li,.note{color:var(--ink)}
+dialog button{background:#fff4dc}
+dialog button[aria-pressed=true]{background:#c9361f;color:#fff}
+.bar{position:sticky;top:0;z-index:3;margin:-16px -16px 0;padding:10px 16px 17px;background:var(--wood) #a5683b;flex-wrap:nowrap;box-shadow:0 6px 14px #00203855}
+.bar h2{display:flex;align-items:center;gap:10px;text-shadow:0 2px #4a2814;font-size:clamp(20px,5.6vw,27px)}
+.bar h2::before{width:32px;height:32px;flex:none}
+.in{padding-bottom:max(120px,15vh)}
+#dDraw .in{padding-bottom:28px}
+.cards li,#accs li,.note{background:#fff4dc;border:3px solid #c98a52;box-shadow:0 5px 0 #6b3f22}
+.note{border-radius:18px;padding:14px;display:grid;gap:10px;font-size:16px}
+.cards img{width:112px;height:112px;margin:4px auto;padding:0;border-radius:50%;border:9px solid #dda63f;background:radial-gradient(circle at 35% 25%,#8ff0e6,#1fa9bd 60%,#0c6f92);box-shadow:0 0 0 3px #8a5f1c,0 5px 9px #0003,inset 0 5px 10px #0006;outline:3px dotted #fff0b8;outline-offset:-6px}
+.cards img.full{object-fit:cover;padding:0}
+#wears [aria-pressed=true]{outline:0;background:none}#wears [aria-pressed=true] img{border-color:#e8452f}
+.cards .price,.go{box-shadow:0 3px #b8892055}
+#pad{border:6px solid #c98a52;background:#eefaf8}
+#shopHint{font-weight:700}
+#bPlay,#bSound{position:absolute;top:26px;box-shadow:0 4px #6b3f22;border:3px solid #c98a52;background:#fff4dc}
+#bPlay{right:14px;display:flex;align-items:center;gap:7px;font-weight:700;background:var(--sun)}
+#bSound{left:14px;padding:6px 9px}
+.zen #bPlay,.zen #bSound{display:none}
+#dGame{width:100%;max-width:none;height:100%;border-radius:0;margin:0;overflow:hidden}
+#gc{width:100%;height:100%;display:block;touch-action:none}
+#gHud{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:14px;padding:10px 16px 18px;background:var(--wood) #a5683b;font-size:22px}
+#gLife{color:#ffb3a6;flex:1;font-size:26px;letter-spacing:3px;line-height:1}
+#gTime{position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--sun);transform-origin:0 50%}
+#gPanel{position:absolute;left:16px;right:16px;top:50%;transform:translateY(-58%);max-width:380px;margin:auto;display:grid;gap:12px;text-align:center;background:#fff4dc;color:var(--ink);border:4px solid #c98a52;border-radius:24px;padding:20px;box-shadow:0 7px 0 #6b3f22}
+#gPanel button:not(.go){background:#d9f1f2}
+@media(prefers-reduced-motion:reduce){h1::before,.bar h2::before{animation:none}}
 </style>
 </head>
 <body>
 <header><h1>Мой аквариум<small id="who" hidden></small></h1><button id="bCoin" aria-label="Жемчужины, открыть магазин"><i class="pearl"></i><span id="coins">0</span></button><button id="bMe" aria-label="Аккаунты"><span id="ava" class="ava">?</span></button><claude-share></claude-share></header>
 <main>
   <canvas id="tank" role="img" aria-label="Аквариум с твоими рыбками"></canvas>
+  <button id="bPlay"><i class="pearl"></i>Играть</button>
+  <button id="bSound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path id="cross" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
   <time id="clock" hidden></time><button id="zenOut" hidden>Выйти</button>
   <section id="coach" aria-live="polite" hidden><img id="cPic" alt=""><div><p id="cText"></p><input id="cName" maxlength="16" placeholder="Прозвище" aria-label="Прозвище" autocomplete="off"><div class="row"><button id="cNext" class="go"></button><button id="cSkip">Пропустить</button></div></div></section>
 </main>
@@ -118,7 +165,7 @@ h1 small{display:block;font-size:14px;font-weight:400;line-height:1.3;white-spac
 </footer>
 
 <dialog id="dDraw" aria-label="Рисование"><div class="in">
-  <div class="row"><button data-close>Назад</button><input id="name" maxlength="16" placeholder="Имя" aria-label="Имя рисунка" autocomplete="off"><button id="done" class="go">В воду!</button></div>
+  <div class="row bar"><button data-close>Назад</button><input id="name" maxlength="16" placeholder="Имя" aria-label="Имя рисунка" autocomplete="off"><button id="done" class="go">В воду!</button></div>
   <div id="kinds" class="seg" role="group" aria-label="Что рисуем"><button data-kind="fish">Рыбка</button><button data-kind="jelly">Медуза</button><button data-kind="crab">Краб</button><button data-kind="plant">Растение</button><button data-kind="thing">Украшение</button><button data-kind="wear">Наряд</button></div>
   <canvas id="pad" width="640" height="440" role="img" aria-label="Лист для рисования"></canvas>
   <div class="tools" id="tools">
@@ -132,34 +179,39 @@ h1 small{display:block;font-size:14px;font-weight:400;line-height:1.3;white-spac
 </div></dialog>
 
 <dialog id="dList" aria-label="Жители"><div class="in">
-  <div class="row"><h2>Жители</h2><button data-close>Назад</button></div>
+  <div class="row bar"><h2>Жители</h2><button data-close>Назад</button></div>
   <p>Нажми на имя, чтобы поменять его. Сытые рыбки растут.</p>
   <ul id="list" class="cards"></ul>
 </div></dialog>
 
 <dialog id="dWear" aria-label="Наряды"><div class="in">
-  <div class="row"><h2 id="wearT">Наряд</h2><button data-close>Назад</button></div>
+  <div class="row bar"><h2 id="wearT">Наряд</h2><button data-close>Назад</button></div>
   <div class="row"><button id="wearNew" class="go">Нарисовать свой</button><button id="wearShop">В магазин</button></div>
   <ul id="wears" class="cards"></ul>
 </div></dialog>
 
 <dialog id="dShop" aria-label="Магазин"><div class="in">
-  <div class="row"><h2>Магазин</h2><span class="purse"><i class="pearl"></i><b id="purse">0</b></span><button data-close>Назад</button></div>
+  <div class="row bar"><h2>Магазин</h2><span class="purse"><i class="pearl"></i><b id="purse">0</b></span><button data-close>Назад</button></div>
   <div id="tabs" class="seg" role="group" aria-label="Раздел магазина"><button data-tab="decor">Украшения</button><button data-tab="hats">Наряды</button><button data-tab="back">Фоны</button></div>
   <p id="shopHint"></p>
   <ul id="goods" class="cards"></ul>
-  <p>Жемчужины дают за корм, ласку, новые рисунки и каждый день в подарок. Настоящие деньги здесь не нужны.</p>
+  <p class="note">Жемчужины дают за корм, ласку, новые рисунки, мини-игру и каждый день в подарок. Настоящие деньги здесь не нужны.</p>
 </div></dialog>
 
+<dialog id="dGame" aria-label="Мини-игра"><canvas id="gc" role="img" aria-label="Рыбка ловит жемчужины"></canvas>
+  <div id="gHud"><span class="purse"><i class="pearl"></i><b id="gScore">0</b></span><span id="gLife" role="img"></span><button data-close>Назад</button><i id="gTime"></i></div>
+  <div id="gPanel"><h2 id="gT"></h2><p id="gP"></p><b id="gBest"></b><button id="gGo" class="go">Начать</button><button id="gWho"></button></div>
+</dialog>
+
 <dialog id="dAcc" aria-label="Аккаунты"><div class="in">
-  <div class="row"><h2>Аккаунты</h2><button data-close>Назад</button></div>
+  <div class="row bar"><h2>Аккаунты</h2><button data-close>Назад</button></div>
   <p>У каждого игрока свой аквариум и свои жемчужины. Пароль не нужен.</p>
   <ul id="accs"></ul>
   <div class="row"><button id="newAcc" class="go">Новый аккаунт</button><button id="again">Обучение ещё раз</button></div>
 </div></dialog>
 
 <dialog id="dWall" aria-label="Обои для телефона"><div class="in">
-  <div class="row"><h2>Обои для телефона</h2><button data-close>Назад</button></div>
+  <div class="row bar"><h2>Обои для телефона</h2><button data-close>Назад</button></div>
   <div class="wall"><div class="phone"><canvas id="wp" role="img" aria-label="Живой аквариум как обои"></canvas><span aria-hidden="true">9:41</span></div>
   <div class="side">
     <button id="full" class="go">Живые обои во весь экран</button>
@@ -168,10 +220,10 @@ h1 small{display:block;font-size:14px;font-weight:400;line-height:1.3;white-spac
     <div class="row"><button id="mix">Переставить</button><button id="scene2">Другой фон</button></div>
     <p id="how" hidden>Подержи палец на картинке ниже и выбери «Сохранить».</p><img id="shot" alt="Аквариум картинкой" hidden>
   </div></div>
-  <h3>Чтобы рыбки плавали на обоях</h3>
+  <div class="note"><h3>Чтобы рыбки плавали на обоях</h3>
   <p><b>iPhone, iOS 17 и новее.</b> Сними видео и сохрани его в Фото. Сделай из него «живое фото» в приложении для этого, например intoLive. Поставь «живое фото» на экран блокировки. Рыбки поплывут, когда экран включается. Спроси взрослых, прежде чем ставить приложение.</p>
   <p><b>Android.</b> Сними видео. На многих Samsung его можно поставить из Галереи на экран блокировки. На других телефонах нужно приложение для видеообоев.</p>
-  <p><b>Обычная картинка</b> подходит для любого телефона, но рыбки на ней не двигаются.</p>
+  <p><b>Обычная картинка</b> подходит для любого телефона, но рыбки на ней не двигаются.</p></div>
 </div></dialog>
 <p id="toast" role="status" hidden></p>
 
@@ -338,14 +390,14 @@ const HEAD={x:430,eye:260,top:190,k:1.46}; // голова на образце, 
 function hatOf(id){ // наряд из магазина или нарисованный
   if(HATS[id])return HATS[id];const d=st.fish.find(f=>f.kind==='wear'&&f.id===id),q=d&&sprite(d.ops,'wear');if(!q)return;
   const eye=q.oy+q.height>HEAD.top+35;return{n:d.name,eye,mine:1,f(c){c.scale(1/HEAD.k,1/HEAD.k);c.drawImage(q,q.ox-HEAD.x,q.oy-(eye?HEAD.eye:HEAD.top))}}}
-const hatPic=h=>picture(c=>{c.translate(0,h.eye?-62:-12);h.f(c,true)},240,180,150,125);
+const hatPic=h=>picture(c=>{c.translate(0,h.eye?-32:h.mine?-20:-4);h.f(c,true)},h.eye?130:84,h.eye?64:h.mine?110:84);
 function wear(c,f){ // наряд сидит над глазами или на глазах
   const s=f.sp,h=hatOf(f.d.hat);if(!h)return;const k=clamp(Math.min(s.width,s.height)*.52,55,190)/100;
   c.save();c.translate(s.ax-s.width/2,(h.eye?s.ay:s.top+6)-s.height/2);c.scale(k,k);if(!h.eye&&!h.mine&&f.d.kind==='fish')c.rotate(.14);h.f(c,s.eyes!==1);c.restore();
 }
-function picture(draw,w=240,h=180,ow=100,oh=100){const m=mk(w,h),c=m.getContext('2d'),k=Math.min(w/ow,h/oh)*.9;c.translate(w/2,h*.95);c.scale(k,k);draw(c);return m.toDataURL()}
+function picture(draw,ow=100,oh=100){const w=220,m=mk(w,w),c=m.getContext('2d'),k=w/Math.hypot(ow,oh)*.95;c.translate(w/2,w/2+oh*k/2);c.scale(k,k);draw(c);return m.toDataURL()}
 function portrait(f){ // картинка жителя с нарядом
-  if(f.d.kind==='shop'){const q=SH[f.d.t];return picture(c=>q.f(c,0),240,180,q.w+8,q.h+8)}
+  if(f.d.kind==='shop'){const q=SH[f.d.t];return picture(c=>q.f(c,0),q.w,q.h)}
   const s=f.sp,p=f.d.hat?Math.min(s.width,s.height)*.7:4,m=mk(s.width+p,s.height+p),c=m.getContext('2d');c.translate(s.width/2+p/2,s.height/2+p);c.drawImage(s,-s.width/2,-s.height/2);wear(c,f);return m.toDataURL()}
 function drawFish(c,f,x,y,k,dir,tilt,ph){ // полоски рисунка качаются, сильнее у хвоста (слева)
   const sp=f.sp,W=sp.width,H=sp.height,n=Math.max(8,Math.min(32,W>>3)),s=W/n,o=u=>Math.sin(ph-u*2.6)*u*u*H*.1;
@@ -386,7 +438,7 @@ const clean=f=>{let ops=f?.ops;try{if(typeof ops==='string')ops=JSON.parse(ops)}
   const kind=Object.hasOwn?.(KINDS,f.kind)??KINDS[f.kind]?f.kind:'fish';if(kind==='shop'&&!SH[f.t])return null;
   return{id:String(f.id),kind,t:kind==='shop'?f.t:'',hat:/^[a-z0-9]{1,30}$/i.test(f.hat||'')?f.hat:'',name:String(f.name||KINDS[kind]).slice(0,16),ops,fed:+f.fed||0,last:+f.last||0,x:frac(f.x,.5),y:frac(f.y,.5),u:f.u?1:0}};
 function loadSt(id){const j=read('my-aquarium-'+id);return{id,fish:arr(j.fish).map(clean).filter(Boolean),gone:arr(j.gone).map(String),scene:clamp(+j.scene||0,0,NS-1)|0,
-  coins:Math.max(0,+j.coins||0),cb:+j.cb||0,own:arr(j.own).map(String),day:String(j.day||''),tut:+j.tut||0,su:j.su?1:0,sc:j.sc?1:0}}
+  coins:Math.max(0,+j.coins||0),cb:+j.cb||0,own:arr(j.own).map(String),day:String(j.day||''),tut:+j.tut||0,best:+j.best||0,su:j.su?1:0,sc:j.sc?1:0}}
 /* Аккаунты: у каждого игрока свой аквариум. ponytail: без паролей, это профили на одном устройстве; вход по паролю потребует сервера */
 const AK='my-aquarium-accounts',cleanAcc=l=>arr(l).filter(a=>a&&/^[a-z0-9]{1,24}$/i.test(a.id)).map(a=>({id:String(a.id),name:String(a.name||'').slice(0,16),c:(+a.c||0)%6}));
 const acc=(j=>({cur:String(j.cur||'1'),list:cleanAcc(j.list),gone:arr(j.gone).map(String),u:j.u?1:0}))(read(AK));
@@ -401,7 +453,7 @@ async function flush(id,s){
   if(!db||!s.ok||acc.gone.includes(s.id))return; // пишем только после того, как прочитали базу
   const j=jobs[s.id+'/'+id]??={};if(j.busy)return later(id,900,s);j.busy=1;
   try{
-    if(id==='settings'){const mk=()=>({id,scene:s.scene,gone:JSON.stringify(s.gone),coins:s.coins,own:JSON.stringify(s.own),day:s.day,tut:s.tut}),v=mk();
+    if(id==='settings'){const mk=()=>({id,scene:s.scene,gone:JSON.stringify(s.gone),coins:s.coins,own:JSON.stringify(s.own),day:s.day,tut:s.tut,best:s.best}),v=mk();
       await ref(s,id).set(v);s.cb=v.coins;if(JSON.stringify(v)===JSON.stringify(mk()))s.su=s.sc=0;else later(id,900,s)}
     else{const f=s.fish.find(f=>f.id===id);
       if(f){const v=JSON.stringify(f),{u,ops,...o}=f;await ref(s,id).set({...o,ops:JSON.stringify(ops)});if(v===JSON.stringify(f))f.u=0;else later(id,900,s)}
@@ -431,7 +483,7 @@ async function sync(s){
   for(const q of snap.docs){const v=q.data();if(v.id==='accounts')continue;
     if(v.id==='settings'){const c=+v.coins||0;
       s.gone=uni(s.gone,parse(v.gone));s.own=uni(s.own,parse(v.own));s.coins=Math.max(0,c+s.coins-s.cb);s.cb=c; // складываем заработанное на разных устройствах
-      if(!s.sc)s.scene=clamp(+v.scene||0,0,NS-1)|0;if(String(v.day||'')>s.day)s.day=String(v.day);s.tut=Math.max(s.tut,+v.tut||0);continue}
+      if(!s.sc)s.scene=clamp(+v.scene||0,0,NS-1)|0;if(String(v.day||'')>s.day)s.day=String(v.day);s.tut=Math.max(s.tut,+v.tut||0);s.best=Math.max(s.best,+v.best||0);continue}
     const f=clean(v);if(!f)continue;seen.add(f.id);
     const i=s.fish.findIndex(q=>q.id===f.id);if(i<0){s.fish.push(f);continue}
     const l=s.fish[i],g=guests.find(g=>g.id===f.id),same=g&&JSON.stringify(g.ops)===JSON.stringify(l.ops)&&l.name===g.name&&!l.hat;
@@ -454,7 +506,7 @@ new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)retur
   W=w;H=h;D=Math.min(2,devicePixelRatio||1);U=unit(W,H);cv.width=W*D;cv.height=H*D;makeBack();refill();if(warming===1)warm()}).observe(cv);
 function goal(f){f.tx=W*(.1+R()*.8);f.ty=H*(pure?.3+R()*.46:.14+R()*.62);f.wait=4+R()*5}
 let warming=1; // 1 ждёт, 2 идёт, 0 готово
-async function warm(){warming=2;const s=st;for(const d of[...guests,...st.fish]){await new Promise(r=>setTimeout(r,16));if(d.kind!=='shop')sprite(d.ops,d.kind);if(s===st)refill()}warming=0;refill();$('cPic').src=portrait({d:{kind:'fish'},sp:sprite(guests[0].ops)})}
+async function warm(){warming=2;const s=st;for(const d of[...guests,...st.fish]){await new Promise(r=>setTimeout(r,16));if(d.kind!=='shop')sprite(d.ops,d.kind);if(s===st)refill()}warming=0;refill();$('cPic').src=portrait({d:{kind:'fish'},sp:sprite(guests[0].ops)});setTimeout(paintSea,50)}
 function refill(){ // привести живых жителей к сохранённым данным
   if(!W)return;
   const want=[...guests.filter(g=>!st.gone.includes(g.id)&&!st.fish.some(f=>f.id===g.id)).map(g=>({kind:'fish',t:'',hat:'',x:.5,y:.5,fed:0,last:g.id==='g2'?0:Date.now(),...g})),...st.fish.filter(f=>f.kind!=='wear')];
@@ -466,10 +518,10 @@ function refill(){ // привести живых жителей к сохран
 }
 function puff(x,y,n=8){for(let i=0;i<n;i++)bub.push({x:x+(R()-.5)*50*U,y:y+(R()-.5)*30*U,r:(2+R()*6)*U,p:R()*9})}
 function hud(){$('coins').textContent=st.coins;const a=me();$('ava').textContent=(a.name||'?')[0].toUpperCase();$('ava').style.background=AVA[a.c];$('who').textContent=a.name;$('who').hidden=!a.name}
-function earn(n,x=W/2,y=H/2){st.coins+=n;hearts.push({coin:n,x,y:y-20*U,r:9*U,a:1.3,p:0});keepSet(3000);hud()}
+function earn(n,x=W/2,y=H/2){st.coins+=n;hearts.push({coin:n,x,y:y-20*U,r:9*U,a:1.3,p:0});keepSet(3000);hud();snd('coin')}
 function pay(f){if(Date.now()-(f.paid||0)<2e4)return;f.paid=Date.now();earn(1,f.x+24*U,f.y)} // не чаще раза в 20 секунд от каждого
-function pet(f,x=f.x,y=f.y,n=1){f.joy=1.6;f.tag=2.4;for(let i=0;i<n;i++)hearts.push({x:x+(R()-.5)*24*U,y:y-12*U,r:(6+R()*5)*U,a:1,p:R()*9});pay(f);ev('pet')}
-function feed(x,y,n){for(let i=0;i<n&&food.length<70;i++)food.push({x:clamp(x+(R()-.5)*50*U,8,W-8),y:y+(R()-.5)*12*U,p:R()*9,c:['#a8512a','#d0743a','#e8452f'][i%3],r:(3+R()*1.6)*U,age:0});ev('food')}
+function pet(f,x=f.x,y=f.y,n=1){f.joy=1.6;f.tag=2.4;for(let i=0;i<n;i++)hearts.push({x:x+(R()-.5)*24*U,y:y-12*U,r:(6+R()*5)*U,a:1,p:R()*9});pay(f);snd('pet');ev('pet')}
+function feed(x,y,n){for(let i=0;i<n&&food.length<70;i++)food.push({x:clamp(x+(R()-.5)*50*U,8,W-8),y:y+(R()-.5)*12*U,p:R()*9,c:['#a8512a','#d0743a','#e8452f'][i%3],r:(3+R()*1.6)*U,age:0});snd('drop');ev('food')}
 const at=(x,y)=>[...fish].reverse().find(f=>{if(still(f))return;const[w,h]=dims(f,U),a=Math.max(26,w/2+6),b=Math.max(24,h/2+6),Y=f.d.kind==='crab'?f.y-h/2:f.y;return((x-f.x)/a)**2+((y-Y)/b)**2<1.15});
 const atStill=(x,y)=>fish.filter(still).sort((a,b)=>b.d.y-a.d.y).find(f=>{const[w,h]=dims(f,U),[X,Y]=spot(f.d,W,H);return Math.abs(x-X)<Math.max(22,w/2)&&y<Y+8&&y>Y-Math.max(44,h)});
 function step(dt){
@@ -482,7 +534,7 @@ function step(dt){
     f.wait-=dt;
     if(f===held){sp=0}
     else if(near){f.tx=near.x;f.ty=near.y;sp=(crab?70:115)*f.sp0*U*slow;f.wait=1;
-      if(crab?nd<Math.max(16*U,len*.4):Math.hypot(near.x-(f.x+f.dir*len*.32),near.y-f.y)<Math.max(16*U,len*.24)||nd<14*U){food.splice(food.indexOf(near),1);f.chew=2.5;goal(f);f.d.fed++;f.d.last=Date.now();f.joy=Math.max(f.joy,.5);bub.push({x:f.x+f.dir*len*.45,y:f.y,r:3*U,p:0});keep(f.d);pay(f)}}
+      if(crab?nd<Math.max(16*U,len*.4):Math.hypot(near.x-(f.x+f.dir*len*.32),near.y-f.y)<Math.max(16*U,len*.24)||nd<14*U){food.splice(food.indexOf(near),1);f.chew=2.5;snd('eat');goal(f);f.d.fed++;f.d.last=Date.now();f.joy=Math.max(f.joy,.5);bub.push({x:f.x+f.dir*len*.45,y:f.y,r:3*U,p:0});keep(f.d);pay(f)}}
     else if(f.wait<0)goal(f);
     else if(Math.hypot(f.tx-f.x,crab?0:f.ty-f.y)<24*U){if(crab)sp=0;else goal(f)} // краб отдыхает
     const dx=f.tx-f.x,dy=crab?0:f.ty-f.y,d=Math.hypot(dx,dy)||1,e=1-Math.exp(-dt*(near?4:1.6));
@@ -523,7 +575,7 @@ cv.onpointermove=e=>{if(!e.buttons)return;const[x,y]=pos(e);path+=Math.hypot(x-l
   if(drag){if(path>6){const d=drag.d;drag.moved=1;drag.tag=1.5;d.x=clamp(d.x+(x-lx)/(W*.92),0,1);d.y=clamp(d.y+(y-ly)/(H*.115),0,1)}[lx,ly]=[x,y];return} // украшения двигаются пальцем
   [lx,ly]=[x,y];const f=at(x,y);if(f){if(held)held=f;if(path>22){path=0;pet(f,x,y)}}};
 cv.onpointerup=cv.onpointercancel=()=>{if(drag?.moved)keep(drag.d);held=drag=null};
-function loop(n){const dt=Math.min(.05,(n-then)/1000||0);then=n;if(bg&&!document.querySelector('dialog[open]')){step(dt);paint()}else if(wp&&isOpen('dWall'))onStage(wp,()=>{step(dt);paint()});requestAnimationFrame(loop)}
+function loop(n){const dt=Math.min(.05,(n-then)/1000||0);then=n;if(bg&&!document.querySelector('dialog[open]')){step(dt);paint()}else if(G&&isOpen('dGame')){gameStep(dt);if(G)onStage(G.s,gamePaint)}else if(wp&&isOpen('dWall'))onStage(wp,()=>{step(dt);paint()});requestAnimationFrame(loop)}
 
 /* ---------- Экран рисования ---------- */
 const pad=$('pad'),pc=pad.getContext('2d');let base=render([]),tool='pen',col='#ff7a2f',wid=16,live=null,draft=null,cur;const blank=()=>({ops:[],name:'',kind:'fish'});cur=draft=blank();
@@ -606,18 +658,18 @@ $('wearNew').onclick=()=>create('wear','dWear');$('wearShop').onclick=()=>{close
 
 /* ---------- Магазин ---------- */
 let tab='decor';
-function buy(p){if(st.coins<p){toast('Не хватает жемчужин: '+(p-st.coins)+'. Корми и гладь рыбок!');return false}st.coins-=p;keepSet();hud();return true}
+function buy(p){if(st.coins<p){toast('Не хватает жемчужин: '+(p-st.coins)+'. Корми и гладь рыбок!');return false}st.coins-=p;keepSet();hud();snd('buy');return true}
 function shop(){
   const g=$('goods');g.textContent='';$('purse').textContent=st.coins;for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===tab);
   $('shopHint').textContent={decor:'Украшение появится на песке. Двигай его пальцем.',hats:'Купи один раз и надевай на кого хочешь.',back:'Вода и песок для твоего аквариума.'}[tab];
-  const card=(src,n,b)=>{const li=document.createElement('li'),im=new Image(),t=document.createElement('b');im.src=src;im.alt='';t.textContent=n;li.append(im,t,b);g.append(li)};
+  const card=(src,n,b,full)=>{const li=document.createElement('li'),im=new Image(),t=document.createElement('b');im.src=src;im.alt='';t.textContent=n;if(full)im.className='full';li.append(im,t,b);g.append(li)};
   const price=(p,fn)=>{const b=btn(String(p),()=>{if(buy(p)){fn();shop()}},'price'+(st.coins<p?' poor':''));b.setAttribute('aria-label','Купить за '+p);b.prepend(Object.assign(document.createElement('i'),{className:'pearl'}));return b};
-  if(tab!=='back'){const k=tab==='hats'?'wear':'thing';card(picture(c=>{c.strokeStyle='#0c8ba3';c.lineWidth=5;c.lineCap='round';c.setLineDash([2,11]);c.beginPath();c.arc(0,-50,40,0,TAU);c.stroke();c.setLineDash([]);line(c,'#0c8ba3',9,0,-70,0,-30);line(c,'#0c8ba3',9,-20,-50,20,-50)}),k==='wear'?'Свой наряд':'Своё украшение',btn('Нарисовать',()=>create(k,'dShop'),'go'))}
-  if(tab==='decor')for(const[k,q]of Object.entries(SH).sort((a,b)=>a[1].p-b[1].p))card(picture(c=>q.f(c,0),240,180,q.w+8,q.h+8),q.n,price(q.p,()=>{
+  if(tab!=='back'){const k=tab==='hats'?'wear':'thing';card(picture(c=>{c.strokeStyle='#fff';c.lineWidth=5;c.lineCap='round';c.setLineDash([2,11]);c.beginPath();c.arc(0,-50,40,0,TAU);c.stroke();c.setLineDash([]);line(c,'#fff',9,0,-70,0,-30);line(c,'#fff',9,-20,-50,20,-50)}),k==='wear'?'Свой наряд':'Своё украшение',btn('Нарисовать',()=>create(k,'dShop'),'go'))}
+  if(tab==='decor')for(const[k,q]of Object.entries(SH).sort((a,b)=>a[1].p-b[1].p))card(picture(c=>q.f(c,0),q.w,q.h),q.n,price(q.p,()=>{
     keep({id:'s'+newId(),kind:'shop',t:k,hat:'',name:q.n,ops:[],fed:0,last:0,x:.15+R()*.6,y:R()*.8});refill();const f=fish[fish.length-1];f.pop=0;f.tag=4;toast(q.n+' уже в аквариуме')}));
   if(tab==='hats')for(const[k,q]of Object.entries(HATS).sort((a,b)=>a[1].p-b[1].p))card(hatPic(q),q.n,st.own.includes(k)?btn('Надеть',()=>{closeD('dShop');list();openD('dList')}):price(q.p,()=>{st.own.push(k);keepSet();toast('Надень в разделе «Жители»')}));
   if(tab==='back')scenes.forEach((s,i)=>{const m=mk(240,180),c=m.getContext('2d');back(c,240,180,s);const has=!s.p||st.own.includes('back'+i),set=()=>{st.scene=i;st.sc=1;keepSet();makeBack()};
-    const b=has?btn(st.scene===i?'Выбран':'Выбрать',()=>{set();shop()}):price(s.p,()=>{st.own.push('back'+i);set()});b.disabled=has&&st.scene===i;card(m.toDataURL(),s.n,b)});
+    const b=has?btn(st.scene===i?'Выбран':'Выбрать',()=>{set();shop()}):price(s.p,()=>{st.own.push('back'+i);set()});b.disabled=has&&st.scene===i;card(m.toDataURL(),s.n,b,1)});
 }
 $('tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;shop()}};
 
@@ -646,6 +698,7 @@ const lessons=[
  {t:'За заботу мы дарим жемчужины. На них можно покупать наряды и украшения.',b:'Понятно',at:'bCoin'},
  {t:'Нажми «Рисовать». Можно нарисовать рыбку, медузу, краба, растение, украшение и даже наряд.',ev:'draw',at:'bDraw'},
  {t:'Красота! Теперь загляни в магазин.',ev:'shop',at:'bShop'},
+ {t:'Хочешь больше жемчужин? Играй в мини-игру: твоя рыбка ловит их сама.',b:'Понятно',at:'bPlay'},
  {t:'В «Жителях» дай всем имена и надень наряды. Украшения на песке двигай пальцем.',b:'Забрать 30 жемчужин',at:'bList'}];
 function tutor(){
   const l=lessons[st.tut];$('coach').hidden=!l;for(const b of document.querySelectorAll('.pulse'))b.classList.remove('pulse');if(!l)return;
@@ -717,9 +770,76 @@ $('bMe').onclick=()=>{accounts();openD('dAcc')};
 $('bWall').onclick=()=>{openD('dWall');wall()};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>closeD(b.closest('dialog').id);
 
+/* ---------- Звуки: всё из генератора, без файлов ---------- */
+let ac=null,mute=read('my-aquarium-sound').off?1:0;
+const wake=()=>{const A=window.AudioContext||window.webkitAudioContext;if(mute||!A)return;try{ac??=new A();if(ac.state==='suspended')ac.resume()}catch{}};
+for(const e of['pointerup','click','keydown'])addEventListener(e,wake,true); // iPhone включает звук только после касания
+function tone(a,b,d,v=.12,at=0,type='sine'){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
+const SND={tap(){tone(420,620,.07,.05)},pet(){tone(520,980,.13,.08);tone(780,1300,.12,.05,.07)},drop(){for(let i=0;i<3;i++)tone(900-i*120,420,.09,.05,i*.05)},eat(){tone(230,120,.07,.12,0,'triangle');tone(260,130,.07,.1,.1,'triangle')},
+ coin(){tone(988,988,.09,.08);tone(1319,1319,.2,.08,.08)},buy(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.16,.08,i*.08))},hit(){tone(200,60,.3,.2,0,'triangle')},end(){[784,659,784,1047].forEach((f,i)=>tone(f,f,.2,.08,i*.13))}},sndAt={};
+function snd(k){if(mute||!ac||ac.state!=='running'||performance.now()-(sndAt[k]||0)<70)return;sndAt[k]=performance.now();try{SND[k]()}catch{}}
+const showMute=()=>{$('bSound').setAttribute('aria-pressed',!mute);$('bSound').setAttribute('aria-label',mute?'Включить звук':'Выключить звук');$('waves').style.display=mute?'none':'';$('cross').style.display=mute?'':'none'};
+$('bSound').onclick=()=>{mute=mute?0:1;write('my-aquarium-sound',{off:mute});showMute();wake()};
+document.addEventListener('click',e=>{if(e.target.closest('button'))snd('tap')});
+
+/* ---------- Дно океана для всех меню ---------- */
+function paintSea(){
+  const w=780,h=1560,m=mk(w,h),c=m.getContext('2d'),U=2,s={far:'#0f6f93',mid:'#0a4468',midL:'#14618a',weed:['#127a5c','#2fae78'],ray:'#bff4ff'};
+  let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1597b0');g.addColorStop(.45,'#0c6288');g.addColorStop(1,'#083a5e');c.fillStyle=g;c.fillRect(0,0,w,h);rays(c,w,h,2,s);
+  c.globalAlpha=.6;shape(c,s.far,c=>{c.moveTo(0,h);c.lineTo(0,h*.68);c.bezierCurveTo(w*.2,h*.56,w*.35,h*.8,w*.55,h*.7);c.bezierCurveTo(w*.75,h*.6,w*.85,h*.74,w,h*.64);c.lineTo(w,h)});c.globalAlpha=1;
+  shape(c,s.mid,c=>{c.moveTo(0,h);c.lineTo(0,h*.78);c.bezierCurveTo(w*.15,h*.7,w*.3,h*.84,w*.5,h*.86);c.bezierCurveTo(w*.7,h*.86,w*.8,h*.72,w,h*.76);c.lineTo(w,h)});
+  const put=(k,x,y,z,r=0,a=1)=>{c.save();c.globalAlpha=a;c.translate(x,y);c.rotate(r);c.scale(z,z);SH[k].f(c,1);c.restore()};
+  put('ship',w*.72,h*.9,2.5,-.04);weed(c,w,h*1.06,3,s,0);
+  g=c.createLinearGradient(0,h*.88,0,h);g.addColorStop(0,'#f3d596');g.addColorStop(1,'#c98f4e');shape(c,g,c=>{c.moveTo(0,h);for(let x=0;x<=w+10;x+=10)c.lineTo(x,h*.905+Math.sin(x/w*5+.6)*h*.012);c.lineTo(w+10,h)});
+  c.globalAlpha=.5;for(let i=0;i<60;i++)ball(c,'#b07a3c',(i*.618%1)*w,h*(.925+(i*.377%1)*.07),2+i%4,2);c.globalAlpha=1;
+  for(let i=0;i<9;i++){c.strokeStyle=i%2?'#7f95a6':'#a9bccb';c.lineWidth=5;c.beginPath();c.ellipse(w*.215+i*9,h*.79-i*27,i%2?5:9,16,.32,0,TAU);c.stroke()} // цепь якоря
+  put('anchor',w*.17,h*.955,2.700,-.12);put('coral',w*.42,h*.95,1.7);put('stones',w*.58,h*.965,1.5);put('star',w*.35,h*.985,1.05,-.2);put('chest',w*.8,h*.985,1.5);put('anchor',w*.95,h*.945,1.5,.35);
+  for(const[x,y,r]of[[.1,.3,12],[.13,.24,7],[.9,.42,14],[.86,.36,8],[.5,.6,9],[.06,.55,8],[.94,.14,10],[.48,.17,6]])bubble(c,x*w,y*h,r);
+  m.toBlob(b=>b&&document.documentElement.style.setProperty('--sea',`url(${URL.createObjectURL(b)})`),'image/jpeg',.86);
+}
+
+/* ---------- Мини-игра: рыбка ловит жемчужины ---------- */
+const PLAY=40;let G=null,who=0;
+const players=()=>fish.filter(swims);
+function gameOpen(){const c=$('gc');openD('dGame');const w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight,d=Math.min(2,devicePixelRatio||1);c.width=w*d;c.height=h*d;
+  G={on:0,s:{W:w,H:h,D:d,U:unit(w,h),bg:null,fish:[],food:[],bub:[],hearts:[],cx:c.getContext('2d')}};onStage(G.s,makeBack);gameReady();
+  $('gT').textContent='Ловец жемчужин';$('gP').textContent='Води рыбку пальцем. Лови жемчужины, золотая даёт 5. Берегись якорей!'}
+function gameReady(){const p=players(),src=p[who%Math.max(1,p.length)]||{d:{kind:'fish',hat:'',fed:0,name:'Рыжик'},sp:sprite(guests[0].ops),ph:0,sp0:1};
+  Object.assign(G,{on:0,t:PLAY,life:3,score:0,items:[],next:0,x:G.s.W/2,to:G.s.W/2,dir:1,face:1,hurt:0,f:{...src,d:{...src.d,fed:Math.min(src.d.fed,20)}}});
+  $('gWho').textContent='Играет: '+src.d.name;$('gWho').disabled=p.length<2;$('gPanel').hidden=false;$('gGo').textContent='Начать';$('gBest').textContent='Рекорд: '+st.best;gameHud()}
+function gameHud(){$('gScore').textContent=G.score;$('gLife').textContent='♥'.repeat(G.life)+'♡'.repeat(3-G.life);$('gLife').setAttribute('aria-label','Жизни: '+G.life);$('gTime').style.transform=`scaleX(${G.t/PLAY})`}
+function gameEnd(){
+  G.on=0;const rec=G.score>st.best;if(rec)st.best=G.score;if(G.score)earn(G.score,W/2,H/2);else keepSet();snd('end');
+  $('gT').textContent=rec?'Новый рекорд!':G.life?'Время вышло!':'Ой, якоря!';$('gP').textContent='Ты получаешь жемчужин: '+G.score;$('gBest').textContent='Рекорд: '+st.best;$('gGo').textContent='Ещё раз';$('gPanel').hidden=false}
+function gameStep(dt){
+  const{W:w,H:h}=G.s,u=G.s.U,[fw,fh]=dims(G.f,u),y=h*.8;time+=calm.matches?0:dt;
+  if(G.keys)G.to=clamp(G.to+G.keys*w*1.1*dt,0,w);
+  const dx=clamp(G.to,fw*.4,w-fw*.4)-G.x;G.x+=dx*Math.min(1,dt*11);if(Math.abs(dx)>6)G.dir=Math.sign(dx);G.face+=(G.dir-G.face)*Math.min(1,dt*12);G.f.ph+=dt*(5+Math.min(14,Math.abs(dx)*.15));G.hurt=Math.max(0,G.hurt-dt);
+  if(!G.on)return;
+  G.t-=dt;G.next-=dt;const hard=1-G.t/PLAY;
+  if(G.next<=0){const q=R(),k=q<.2+hard*.18?'anchor':q>.93?'gold':'pearl';G.items.push({k,x:w*(.08+R()*.84),y:-30*u,v:(150+hard*170)*u*(.85+R()*.3),r:(k==='pearl'?12:k==='gold'?15:20)*u,a:R()*6});G.next=.62-hard*.27}
+  for(const i of G.items){i.y+=i.v*dt;i.a+=dt*2;
+    if(Math.abs(i.x-G.x)<fw*.36+i.r*.7&&Math.abs(i.y-y)<fh*.36+i.r*.7){i.y=1e9;
+      if(i.k==='anchor'){if(!G.hurt){G.life--;G.hurt=1.2;snd('hit')}}else{const n=i.k==='gold'?5:1;G.score+=n;snd('coin');G.s.hearts.push({coin:n,x:i.x,y:y-fh/2,r:9*u,a:1,p:0})}}}
+  G.items=G.items.filter(i=>i.y<h+40*u);for(const q of G.s.hearts){q.y-=70*u*dt;q.a-=dt*1.3}G.s.hearts=G.s.hearts.filter(q=>q.a>0);
+  gameHud();if(G.t<=0||G.life<=0){G.t=Math.max(0,G.t);gameEnd()}
+}
+function gamePaint(){ // paint рисует фон и «+1», предметы и игрок поверх
+  paint();const u=U,[,fh]=dims(G.f,u);
+  for(const i of G.items){if(i.k==='anchor'){cx.save();cx.translate(i.x,i.y);cx.rotate(Math.sin(i.a)*.25);cx.scale(u*.62,u*.62);cx.translate(0,44);SH.anchor.f(cx);cx.restore()}
+    else if(i.k==='gold'){ball(cx,'#ffe27a66',i.x,i.y,i.r*1.5);ball(cx,'#e39a1c',i.x,i.y,i.r);ball(cx,'#ffd34d',i.x-i.r*.1,i.y-i.r*.12,i.r*.84);ball(cx,'#fff6cf',i.x-i.r*.35,i.y-i.r*.38,i.r*.28)}else pearl(cx,i.x,i.y,i.r)}
+  if(!G.hurt||Math.floor(G.hurt*10)%2)drawOne(cx,G.f,G.x,H*.8,u,time,Math.abs(G.face)<.15?.15*G.dir:G.face,G.hurt?Math.sin(G.hurt*20)*.2:0,G.f.ph);
+}
+$('gGo').onclick=()=>{gameReady();$('gPanel').hidden=true;G.on=1};
+$('gWho').onclick=()=>{who++;gameReady()};
+$('gc').onpointerdown=$('gc').onpointermove=e=>{if(G)G.to=e.clientX-$('gc').getBoundingClientRect().left};
+for(const[t,on]of[['keydown',1],['keyup',0]])addEventListener(t,e=>{const k={ArrowLeft:-1,ArrowRight:1}[e.key];if(k&&G)G.keys=on?k:0});
+$('dGame').addEventListener('close',()=>G=null);
+$('bPlay').onclick=gameOpen;
+
 /* ---------- Старт ---------- */
 if(!$('dDraw').showModal)document.documentElement.classList.add('old');
-hud();tutor();requestAnimationFrame(loop);
+hud();tutor();showMute();requestAnimationFrame(loop);
 // подарок после базы, но не дольше 5 секунд ожидания
 Promise.race([connect(),new Promise(r=>setTimeout(r,window.claude?.use?5000:900))]).catch(()=>{}).then(gift);
 const hot=window.claude?.hot,start=d=>{if(d?.draw){const c=d.draw;if(!c.id)draft=c;openDraw(c)}};
