@@ -26,7 +26,7 @@ const T = {
   async tutorial(p, shot) { // обучение от начала до конца на отдельном сайте
     await p.waitForTimeout(500); await shot('1-start'); await p.fill('#cName', 'Ника'); await p.click('#cNext');
     assert.equal(await p.textContent('#who'), 'Ника');
-    await p.mouse.click(195, 200); await until(p, () => cText.textContent.includes('погладь'));
+    for (let i = 0; i < 12 && !(await p.textContent('#cText')).includes('погладь'); i++) { await p.mouse.click(60 + i * 53 % 270, 150 + i * 71 % 260); await p.waitForTimeout(150) } await until(p, () => cText.textContent.includes('погладь')); // там, куда нажали, может быть рыбка
     await until(p, () => { const c = document.getElementById('tank'); for (let y = 80; y < 450; y += 22) for (let x = 20; x < 370; x += 22) { c.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, pointerId: 9 })); c.dispatchEvent(new PointerEvent('pointerup', { pointerId: 9 })) } return cText.textContent.includes('жемчужины') });
     await shot('2-lesson'); await p.click('#cNext'); await p.click('#bDraw'); await p.click('[data-kind=jelly]'); await shot('3-jelly-ghost');
     await pen(p, ring(320, 150, 130, 90), [[240, 230], [230, 400]], [[320, 240], [330, 410]], [[400, 230], [410, 400]]);
@@ -84,14 +84,17 @@ const T = {
     await p.click('#bCase'); await p.locator('#loots button', { hasText: 'Поставить' }).click(); assert.equal((await store(p)).fish.length, 1, 'вещь можно вернуть из коллекции');
     await p.click('#bCase'); await p.locator('#loots button', { hasText: 'Надеть' }).last().click(); await p.locator('#list .wear').first().click(); assert.equal(await p.locator('#wears li').count(), 7); await p.locator('#wears li', { hasText: 'Корона Нептуна' }).locator('.pic').click(); await shot('32-crown');
   },
-  async dev(p, shot) { // панель создателя: видна только с нужным названием, работает и сохраняется
+  async dev(p, shot) { // панель создателя: выдача, бан, подарочный код
     await p.waitForTimeout(900); assert(await p.isHidden('#bDev'), 'у обычного игрока панели нет');
-    await p.click('#bMe'); await p.locator('#accs .nm').first().fill('CataseqYT'); await p.locator('#accs .nm').first().press('Enter'); await enter(p); await shot('33-dev-button'); await p.click('#bDev');
-    const tap = t => p.locator('#devs button', { hasText: t }).click(); for (const t of ['+1000 жемчужин', '+50 ракушек', 'все наряды', 'из сундуков', 'все фоны', 'большие', 'Бессмертие']) await tap(t); await shot('34-dev');
-    let s = await store(p); assert.equal(s.coins, 1000); assert.equal(s.sh, 50); assert(['crown', 'neptune', 'd-portal', 'back4'].every(k => s.own.includes(k))); assert.equal(new Set(s.own).size, s.own.length); assert.equal(s.fish.filter(f => f.fed === 60).length, 3);
-    await tap('Подарок дня'); assert.equal((await store(p)).coins, 1020); await tap('Обнулить'); assert.equal((await store(p)).coins, 1020, 'сначала переспрашивает'); await p.locator('#devs button').last().click(); assert.equal((await store(p)).coins, 0); await p.click('#dDev [data-close]');
-    await p.click('#bPlay'); await p.click('#gGo'); for (let i = 0; i < 60 && await p.isHidden('#gPanel'); i++) { await p.mouse.move(i % 2 ? 60 : 330, 600, { steps: 6 }); await p.waitForTimeout(60) }
-    await until(p, () => !gPanel.hidden); assert.equal(await p.getAttribute('#gLife', 'aria-label'), 'Жизни: 3');
+    await p.click('#bMe'); await p.locator('#accs .nm').first().fill('CataseqYT'); await p.locator('#accs .nm').first().press('Enter'); await p.click('#newAcc'); await p.fill('#cName', 'Друг'); await p.click('#cNext');
+    const id = await p.evaluate(() => JSON.parse(localStorage['my-aquarium-accounts']).cur), li = p.locator('#devs li', { hasText: 'Друг' }), tap = t => li.locator('button', { hasText: t }).click();
+    await p.click('#bMe'); await enter(p); await p.click('#bDev'); assert.equal(await p.locator('#devs .ban').count(), 1, 'создателя забанить нельзя');
+    await p.fill('#devN', '70'); await tap('Дать жемчужины'); await tap('Дать ракушки'); let s = await store(p, id); assert.equal(s.coins, 90); assert.equal(s.sh, 70); assert(!(await store(p)).coins, 'только выбранному игроку');
+    await tap('Забанить'); await p.click('#codeM'); const code = await p.textContent('#devCode'); assert.match(code, /^M70-/); await shot('34-dev'); await p.click('#dDev [data-close]'); await p.click('#bMe');
+    await p.locator('#accs .go').nth(1).click(); assert(await p.isVisible('#dAcc'), 'в забаненный не войти'); assert.match(await p.textContent('#toast'), /забанен/); await shot('35-ban'); await p.reload(); await p.locator('#accs .go').nth(1).click(); assert(await p.isVisible('#dAcc'));
+    await enter(p); await p.click('#bDev'); await tap('Разбанить'); await p.click('#dDev [data-close]'); await p.click('#bMe'); await p.locator('#accs .go').nth(1).click(); assert(await p.isHidden('#dAcc'));
+    await p.click('#bShop'); const send = async v => { await p.fill('#code', v); await p.click('#gift button') }; await send(code.replace('M70', 'M90')); assert.match(await p.textContent('#toast'), /нет/);
+    await send(code.toLowerCase().replace('m', 'м')); s = await store(p, id); assert.equal(s.sh, 140); await send(code); assert.match(await p.textContent('#toast'), /уже/); assert.equal((await store(p, id)).sh, 140);
   },
   async menu(p, shot) { // меню: войти, выйти, новый аквариум рядом со старым, удалить
     await p.waitForTimeout(900); await shot('23-menu-first'); await enter(p); assert(await p.isHidden('#dAcc'));
