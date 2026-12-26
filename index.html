@@ -138,10 +138,11 @@ h2:focus{outline:0;box-shadow:none}
 .plus{display:grid;place-items:center;align-content:center;gap:8px;min-height:150px;width:100%}
 #accs .plus{background:none;color:#fff;font-weight:700;font-size:18px}
 .plus svg{width:56px;height:56px;padding:12px;border-radius:50%;background:#e8452f}
-#bPlay,#bSound{position:absolute;top:26px;box-shadow:0 4px #6b3f22;border:3px solid #c98a52;background:#fff4dc}
+#bPlay,#bSound,#bMusic{position:absolute;top:26px;box-shadow:0 4px #6b3f22;border:3px solid #c98a52;background:#fff4dc}
 #bPlay{right:14px;display:flex;align-items:center;gap:7px;font-weight:700;background:var(--sun)}
-#bSound{left:14px;padding:6px 9px}
-.zen #bPlay,.zen #bSound{display:none}
+#bSound,#bMusic{left:14px;padding:6px 9px}#bMusic{left:72px}
+[aria-pressed=true]>svg>.no,[aria-pressed=false]>svg>.on{display:none}
+.zen #bPlay,.zen #bSound,.zen #bMusic{display:none}
 .shell{width:24px;height:24px;flex:none;display:inline-block;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 19L2 11a3 3 0 0 1 2-5 4 4 0 0 1 5-3 4 4 0 0 1 6 0 4 4 0 0 1 5 3 3 3 0 0 1 2 5l-6 8v3H8z' fill='%23ff9fb8' stroke='%23c9446d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M10 18L6 9M12 18V6M14 18l4-9' fill='none' stroke='%23c9446d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 #bCase{position:absolute;top:84px;right:14px;display:flex;align-items:center;gap:6px;font-weight:700;box-shadow:0 4px #6b3f22;border:3px solid #c98a52;background:#fff4dc}
 .zen #bCase,.zen #bDev{display:none}
@@ -179,7 +180,8 @@ h2:focus{outline:0;box-shadow:none}
   <button id="bPlay"><i class="shell"></i>Играть</button>
   <button id="bDev" aria-label="Панель создателя" hidden><svg viewBox="0 0 24 24"><path d="M4 18h16M4 15L3 6l5 4 4-6 4 6 5-4-1 9z"/></svg></button>
   <button id="bCase">Сундуки <b id="shells">0</b><i class="shell"></i></button>
-  <button id="bSound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path id="cross" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
+  <button id="bSound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="no" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
+  <button id="bMusic"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 9.500l11-2"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/><path class="no" d="M3 3l18 18"/></svg></button>
   <time id="clock" hidden></time><button id="zenOut" hidden>Выйти</button>
   <section id="coach" aria-live="polite" hidden><img id="cPic" alt=""><div><p id="cText"></p><input id="cName" maxlength="16" placeholder="Название" aria-label="Название аквариума" autocomplete="off"><div class="row"><button id="cNext" class="go"></button><button id="cSkip">Пропустить</button></div></div></section>
 </main>
@@ -733,7 +735,7 @@ $('done').onclick=()=>{
   st.fish=st.fish.filter(f=>f.id!==d.id);keep(d);
   if(!cur.id){draft=blank();draft.kind=cur.kind}
   closeD('dDraw');refill();const f=fish.find(f=>f.d.id===d.id);
-  if(f){if(!old){f.pop=0;if(swims(f)){f.x=W*(.35+R()*.3);f.y=H*.2;f.dir=f.face=1;f.tx=W*.6;f.ty=H*.5}else[f.x,f.y]=spot(d,W,H);earn(10,f.x,f.y)}f.tag=4;puff(f.x,f.y,18)}
+  if(f){if(!old){f.pop=0;if(swims(f)){f.x=W*(.35+R()*.3);f.y=H*.2;f.dir=f.face=1;f.tx=W*.6;f.ty=H*.5}else[f.x,f.y]=spot(d,W,H);earn(10,f.x,f.y);snd('splash')}f.tag=4;puff(f.x,f.y,18)}
   if(d.kind==='wear'){if(!old)earn(10);list();openD('dList');toast('Наряд готов. Нажми «Нарядить»')}
   ev('draw');
   if(!localOk&&!db)toast('Рыбка живёт, пока открыта страница');
@@ -897,17 +899,67 @@ $('bMe').onclick=()=>{openMenu();toast('Аквариум сохранён')};
 $('bWall').onclick=()=>{openD('dWall');wall()};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>closeD(b.closest('dialog').id);
 
-/* ---------- Звуки: всё из генератора, без файлов ---------- */
-let ac=null,mute=read('my-aquarium-sound').off?1:0;
-const wake=()=>{const A=window.AudioContext||window.webkitAudioContext;if(mute||!A)return;try{ac??=new A();if(ac.state==='suspended')ac.resume()}catch{}};
-for(const e of['pointerup','click','keydown'])addEventListener(e,wake,true); // iPhone включает звук только после касания
-function tone(a,b,d,v=.12,at=0,type='sine'){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}
-const SND={tap(){tone(420,620,.07,.05)},pet(){tone(520,980,.13,.08);tone(780,1300,.12,.05,.07)},drop(){for(let i=0;i<3;i++)tone(900-i*120,420,.09,.05,i*.05)},eat(){tone(230,120,.07,.12,0,'triangle');tone(260,130,.07,.1,.1,'triangle')},
- shake(){for(let i=0;i<6;i++)tone(150+i*22,90,.08,.12,i*.17,'triangle')},win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,f,.24,.08,i*.09))},
- coin(){tone(988,988,.09,.08);tone(1319,1319,.2,.08,.08)},buy(){[523,659,784,1047].forEach((f,i)=>tone(f,f,.16,.08,i*.08))},hit(){tone(200,60,.3,.2,0,'triangle')},end(){[784,659,784,1047].forEach((f,i)=>tone(f,f,.2,.08,i*.13))}},sndAt={};
-function snd(k){if(mute||!ac||ac.state!=='running'||performance.now()-(sndAt[k]||0)<70)return;sndAt[k]=performance.now();try{SND[k]()}catch{}}
-const showMute=()=>{$('bSound').setAttribute('aria-pressed',!mute);$('bSound').setAttribute('aria-label',mute?'Включить звук':'Выключить звук');$('waves').style.display=mute?'none':'';$('cross').style.display=mute?'':'none'};
-$('bSound').onclick=()=>{mute=mute?0:1;write('my-aquarium-sound',{off:mute});showMute();wake()};
+/* ---------- Звук: музыка и эффекты сочиняются прямо здесь, без файлов ---------- */
+const SK='my-aquarium-sound',sv=read(SK);let ac=null,fx,mu,pads,hiss,mute=sv.off?1:0,quiet=sv.mo?1:0;
+function rig(a){ // общий выход: сжатие, чтобы не хрипело, и подводное эхо
+  ac=a;const g=(v,to)=>{const n=a.createGain();n.gain.value=v;n.connect(to);return n},end=a.createDynamicsCompressor(),sr=a.sampleRate;end.threshold.value=-16;end.ratio.value=5;end.connect(a.destination);
+  const echo=a.createConvolver(),len=Math.round(sr*2.2),b=a.createBuffer(2,len,sr);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let y=0;for(let i=0;i<len;i++){const u=i/len;y+=(R()*2-1-y)*(.55-.45*u);d[i]=y*Math.pow(1-u,3.2)*Math.min(1,i/400)}}echo.buffer=b;echo.connect(g(.9,end));
+  fx=g(.9,end);fx.connect(g(.22,echo));mu=g(0,end);mu.connect(g(.6,echo));
+  hiss=a.createBuffer(1,sr*4,sr);const d=hiss.getChannelData(0);let p=0;for(let i=0;i<d.length;i++){const w=R()*2-1;p=p*.97+w*.03;d[i]=w*.35+p*2.6}
+  for(let i=0,n=Math.round(sr*.3);i<n;i++){const u=i/n;d[i]=d[i]*u+d[d.length-n+i]*(1-u)} // шов петли не слышен
+  pads=[-.5,.5].map(p=>{const l=a.createBiquadFilter();l.type='lowpass';l.frequency.value=950;if(a.createStereoPanner){const n=a.createStereoPanner();n.pan.value=p;l.connect(n).connect(mu)}else l.connect(mu);return l}); // общий фильтр на все голоса аккорда: так телефон меньше греется
+  const sea=a.createBiquadFilter();sea.type='highpass';sea.frequency.value=140;sea.connect(mu);
+  for(const[f,q,v,sp]of[[520,.4,.06,.07],[1500,.6,.02,.11]]){const s=a.createBufferSource(),l=a.createBiquadFilter(),m=g(v,sea),o=a.createOscillator();s.buffer=hiss;s.loop=true;s.loopEnd=3.7;l.type='lowpass';l.frequency.value=f;l.Q.value=q;s.connect(l).connect(m);o.frequency.value=sp;o.connect(g(v*.75,m.gain));o.start();s.start()} // волны накатывают и уходят
+}
+function env(g,t,a,d,v,h=0){if(h){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,t+a+h);g.gain.linearRampToValueAtTime(0,t+a+h+d);return} // долгий ровный звук для аккордов
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function osc(bus,t,f,{to=f,a=.005,d=.2,v=.1,type='sine',pan=0,cut=0,slide=d,h=0}={}){ // один голос
+  const o=ac.createOscillator(),g=ac.createGain();let n=g;o.type=type;o.frequency.setValueAtTime(f,t);if(to!==f)o.frequency.exponentialRampToValueAtTime(to,t+a+slide);env(g,t,a,d,v,h);o.connect(g);
+  if(cut){const l=ac.createBiquadFilter();l.type='lowpass';l.frequency.value=cut;n.connect(l);n=l}if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;n.connect(p);n=p}n.connect(bus);o.start(t);o.stop(t+a+h+d+.05);return o}
+function bell(bus,t,f,v=.1,d=1.4,pan=0){ // колокольчик: тон, обертон и короткий удар
+  const o=osc(bus,t,f,{d,v,pan}),m=ac.createOscillator(),g=ac.createGain();m.frequency.value=f*2.76;g.gain.setValueAtTime(f*.9,t);g.gain.exponentialRampToValueAtTime(1,t+.25);m.connect(g).connect(o.frequency);m.start(t);m.stop(t+.3);
+  osc(bus,t,f*2,{d:d*.5,v:v*.22,pan});osc(bus,t,f*5.4,{d:.06,v:v*.12,pan})}
+function rush(bus,t,d,v,f,to=f,q=1,type='bandpass',a=.004){ // шум: песок, хруст, плеск
+  const s=ac.createBufferSource(),l=ac.createBiquadFilter(),g=ac.createGain();s.buffer=hiss;l.type=type;l.Q.value=q;l.frequency.setValueAtTime(f,t);l.frequency.exponentialRampToValueAtTime(to,t+a+d);env(g,t,a,d,v);s.connect(l).connect(g).connect(bus);s.start(t,R()*3);s.stop(t+a+d+.05)}
+const blub=(bus,t,f=500,v=.12)=>osc(bus,t,f,{to:f*2.1,a:.012,d:.09,v,pan:R()*.8-.4}); // пузырёк: тон быстро взлетает
+const PENTA=[0,2,4,7,9],hz=m=>440*2**((m-69)/12),pent=i=>12*Math.floor(i/5)+PENTA[(i%5+5)%5];
+let combo=0,comboT=0;
+const SND={
+ tap(t){blub(fx,t,430+R()*90,.15);rush(fx,t,.02,.09,2600)},
+ pet(t){const i=5+Math.floor(R()*3);bell(fx,t,hz(74+pent(i)-12),.13,1);bell(fx,t+.11,hz(74+pent(i+2)-12),.11,1.3);blub(fx,t+.05,700,.04)},
+ drop(t){for(let i=0;i<7;i++){const k=t+i*.045+R()*.03;rush(fx,k,.03,.16,3000+R()*2500,2500,3);blub(fx,k+.05,520+R()*600,.11)}},
+ eat(t){for(let i=0;i<3;i++)rush(fx,t+i*.1,.055,.3-i*.05,1100+R()*500,600,1.6);osc(fx,t+.34,210,{to:95,d:.14,v:.2});blub(fx,t+.46,330,.09)},
+ coin(t){const n=performance.now();combo=n-comboT<1400?Math.min(combo+1,9):0;comboT=n;const f=hz(74+pent(combo));bell(fx,t,f,.13,.7);bell(fx,t+.07,f*1.5,.1,1.1);rush(fx,t,.12,.018,7000,9000,2)}, // подряд — всё выше
+ buy(t){[0,4,7,12].forEach((n,i)=>bell(fx,t+i*.085,hz(74+n),.1,1.2,i*.2-.3));rush(fx,t+.2,.7,.025,5000,9500,1.5,'bandpass',.15)},
+ splash(t){rush(fx,t,.5,.5,1500,320,.7,'lowpass',.01);osc(fx,t,170,{to:60,d:.22,v:.25});for(let i=0;i<9;i++)blub(fx,t+.12+i*.06+R()*.04,280+R()*650,.09-i*.006)},
+ hit(t){osc(fx,t,140,{to:42,d:.4,v:.5});rush(fx,t,.12,.35,700,200,.8,'lowpass');for(const[r,v]of[[1,.1],[1.51,.07],[2.34,.05],[3.17,.03]])osc(fx,t,265*r,{d:.9/r**.5,v,pan:.15})}, // глухой удар и звон якоря
+ shake(t){for(let i=0;i<7;i++){const k=t+i*.15;rush(fx,k,.05,.4,i%2?340:460,220,4);osc(fx,k,i%2?130:165,{to:80,d:.09,v:.22});osc(fx,k+.03,2600+R()*1500,{d:.12,v:.025})}},
+ win(t){[0,4,7,12,16,19].forEach((n,i)=>bell(fx,t+i*.075,hz(62+n),.11,2,i*.24-.6));for(const n of[0,7,16])osc(fx,t+.1,hz(62+n),{type:'triangle',a:.35,d:1.6,v:.05,cut:1400});rush(fx,t+.05,1.1,.05,2500,10000,1.2,'bandpass',.4);for(let i=0;i<6;i++)blub(fx,t+.4+i*.09,500+i*120,.05)},
+ end(t){[7,4,2,4,7,12].forEach((n,i)=>bell(fx,t+i*.15,hz(69+n),.1,1.4,i*.15-.4));osc(fx,t+.7,hz(50),{type:'triangle',a:.1,d:1.6,v:.12,cut:600})}},sndAt={};
+function snd(k){if(mute||!ac||ac.state!=='running'||performance.now()-(sndAt[k]||0)<70)return;sndAt[k]=performance.now();try{SND[k](ac.currentTime+.005)}catch{}}
+
+/* Музыка: 72 удара в минуту, мягкие аккорды, бас, колокольчики в пентатонике (она не фальшивит), изредка кит. У каждого фона своя высота */
+const STEP=60/72/2,CHORDS=[[0,7,11,14,16],[-3,4,7,12,14],[-7,0,4,7,11],[-5,2,4,9,11],[-10,-3,0,4,7],[-8,-1,2,7,9]],PROG=[0,1,2,3,0,1,2,3,4,5,2,3,0,4,2,3],BEATS=[[0,3,4,6],[0,4],[0,2,3,6],[2,4,7],[0,3,6],[0]],TONE=[0,-2,-5,2,3];
+let beat8=0,nextAt=0,motif=[],walk=7;
+function compose(t){ // одна восьмая
+  const bar=Math.floor(beat8/8),b=beat8%8,ch=CHORDS[PROG[(bar>>1)%16]],root=62+(TONE[st.scene]||0),L=STEP*16;
+  if(beat8%16===0){ch.forEach((n,i)=>{for(const d of[0,1])osc(pads[d],t+i*.12,hz(root-(i>2?12:0)+n)*(1+(d-.5)*.0044),{type:'triangle',a:2.4,h:L-2.6,d:2.8,v:.034})});osc(mu,t,hz(root-12+ch[0]-(ch[0]>-6?12:0)),{a:.9,h:L-2.2,d:1.8,v:.075,cut:420})}
+  if(beat8%64===0)motif=Array.from({length:4},(_,i)=>i===3?[0]:BEATS[Math.floor(R()*5)]);
+  if(bar>1&&motif[bar%4].includes(b)&&(bar>>2)%4!==3){ // каждый четвёртый кусок мелодия молчит
+    walk=clamp(walk+[-2,-1,-1,1,1,2][Math.floor(R()*6)],3,12);if(b===0){const ok=i=>ch.some(n=>((n-pent(i))%12+12)%12===0);for(let k=0;k<3&&!ok(walk);k++)walk+=walk>9?-1:1}
+    const f=hz(root+pent(walk)),v=.062+R()*.02,p=R()*.8-.4;bell(mu,t+R()*.02,f,v,2.2,p);bell(mu,t+STEP*3,f,v*.32,1.6,-p);bell(mu,t+STEP*6,f,v*.12,1.4,p)} // эхо
+  if(G&&G.on){bell(mu,t,hz(root+ch[[0,2,1,3,2,4,3,1][b]]),.035,.5,b%2?.3:-.3);if(b%2)rush(mu,t,.04,.05,6000,6000,1.5)} // в мини-игре живее
+  if(beat8%8===5&&R()<.4)for(let i=0,n=2+R()*4;i<n;i++)blub(mu,t+i*.09+R()*.05,300+R()*500,.03);
+  if(beat8%96===80){const f=hz(root-12),o=osc(mu,t,f*1.5,{to:f*.9,a:1.4,d:3.2,v:.07,pan:R()-.5}),w=ac.createOscillator(),g=ac.createGain();w.frequency.value=4.5;g.gain.value=4;w.connect(g).connect(o.frequency);w.start(t);w.stop(t+5)} // кит вдалеке
+  beat8++}
+function play(until){while(nextAt<until){compose(nextAt);nextAt+=STEP}}
+const vol=()=>ac&&mu.gain.setTargetAtTime(quiet?0:.62,ac.currentTime,quiet?.15:1.2);
+setInterval(()=>{if(!ac||quiet||ac.state!=='running')return;if(nextAt<ac.currentTime)nextAt=ac.currentTime+.1;play(ac.currentTime+1.2)},300);
+const wake=()=>{const A=window.AudioContext||window.webkitAudioContext;if((mute&&quiet)||!A||document.hidden)return;try{if(!ac){rig(new A());vol()}if(ac.state!=='running')ac.resume()?.catch?.(()=>{})}catch{}};
+for(const e of['pointerup','click','keydown'])addEventListener(e,wake,true); // браузер включает звук только после касания
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():wake()}); // свернули игру — тишина
+const showMute=()=>{for(const[b,off,n]of[['bSound',mute,'звуки'],['bMusic',quiet,'музыку']]){$(b).setAttribute('aria-pressed',!off);$(b).setAttribute('aria-label',(off?'Включить ':'Выключить ')+n)}write(SK,{off:mute,mo:quiet})};
+$('bSound').onclick=()=>{mute=mute?0:1;showMute();wake()};$('bMusic').onclick=()=>{quiet=quiet?0:1;showMute();wake();vol()};
 document.addEventListener('click',e=>{if(e.target.closest('button'))snd('tap')});
 
 /* ---------- Дно океана для всех меню ---------- */
@@ -1026,7 +1078,7 @@ $('devCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('devCod
 $('bDev').onclick=()=>{dev();openD('dDev')};
 
 /* ---------- Прошлые версии: готовые страницы old/N.html, делает old/make.sh ---------- */
-const VERS=['Самая первая','Наряды и живые обои','Дно океана и мини-игра','Меню аквариумов','Ракушки и сундуки','Новая, объёмная'];
+const VERS=['Самая первая','Наряды и живые обои','Дно океана и мини-игра','Меню аквариумов','Ракушки и сундуки','Объёмные вещи','Новая, с музыкой'];
 VERS.forEach((n,i)=>$('ver').prepend(new Option((i+1)+'. '+n,i+1)));$('ver').selectedIndex=0;
 const verText=()=>{const now=+$('ver').value===VERS.length;$('verT').textContent=now?'Сейчас открыта эта версия.':'Там будет копия твоих аквариумов. Здесь ничего не изменится.';$('vers').querySelector('button').disabled=now};
 $('ver').onchange=verText;verText();$('vers').onsubmit=e=>{e.preventDefault();location.href='old/'+$('ver').value+'.html'};

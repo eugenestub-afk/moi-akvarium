@@ -99,13 +99,20 @@ const T = {
   async versions(p, shot) { // каждая старая версия открывается с копией рыбок и не трогает новые сохранения
     await p.waitForTimeout(600); assert(await p.locator('#vers button').isDisabled()); await p.evaluate(() => vers.scrollIntoView()); await shot('36-versions');
     const was = await p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^my-aquarium-(1|accounts)$/.test(k)).sort()));
-    for (let v = 1; v <= 5; v++) {
+    for (let v = 1; v <= 6; v++) {
       await p.selectOption('#ver', String(v)); await p.click('#vers .go'); await p.waitForURL('**/old/' + v + '.html'); await p.waitForTimeout(900); if (v > 3) { await shot('37-old-menu' + v); await enter(p) } await p.waitForTimeout(500); await shot('37-old' + v);
       await p.click('#bList'); assert((await p.locator('#list .nm').evaluateAll(l => l.map(i => i.value))).includes('Моя'), 'рыбка есть в версии ' + v); assert.equal(await p.locator('#list li').count(), 4, 'лишних жителей нет в версии ' + v); await p.locator('#list .nm').first().fill('Старик'); await p.locator('#list .nm').first().press('Enter'); await p.click('#dList [data-close]');
       await p.locator('main .oldv').click(); await p.waitForURL(u => u.pathname === '/'); await p.waitForTimeout(300);
     }
     assert.equal(await p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^my-aquarium-(1|accounts)$/.test(k)).sort())), was, 'новые сохранения целы');
     await p.goto(p.url() + 'old/1.html'); await p.waitForTimeout(900); await p.click('#bList'); assert((await p.locator('#list .nm').evaluateAll(l => l.map(i => i.value))).includes('Старик'), 'старая версия помнит своё');
+  },
+  async audio(p, shot) { // музыка играет после касания, выключается отдельно от звуков, выбор запоминается
+    await p.evaluate(() => { window.made = 0; const f = BaseAudioContext.prototype.createOscillator; BaseAudioContext.prototype.createOscillator = function () { made++; return f.call(this) } });
+    const grow = async ms => { const a = await p.evaluate(() => made); await p.waitForTimeout(ms); return await p.evaluate(() => made) - a };
+    await until(p, () => made > 12); await shot('38-music'); await p.click('#bMusic'); await p.waitForTimeout(500); assert.equal(await grow(7200), 0, 'музыка выключена'); // новый аккорд был бы каждые 6,7 секунды
+    const a = await p.evaluate(() => made); await p.click('#bShop'); assert(await p.evaluate(() => made) > a, 'звуки остались'); await p.click('#dShop [data-close]');
+    assert.equal(await p.getAttribute('#bSound', 'aria-pressed'), 'true'); await p.reload(); await enter(p); assert.equal(await p.getAttribute('#bMusic', 'aria-pressed'), 'false'); await p.click('#bMusic'); assert.deepEqual(await p.evaluate(() => JSON.parse(localStorage['my-aquarium-sound'])), { off: 0, mo: 0 });
   },
   async menu(p, shot) { // меню: войти, выйти, новый аквариум рядом со старым, удалить
     await p.waitForTimeout(900); await shot('23-menu-first'); await enter(p); assert(await p.isHidden('#dAcc'));
@@ -161,7 +168,7 @@ const T = {
     try { await f(p, n => out && p.screenshot({ path: path.join(out, n + '.png') })); assert.deepEqual(errs, []); console.log('OK', f.name, arg.old ? 'old' : ''); return true } catch (e) { console.error('FAIL', f.name, errs, e.stack.split('\n').slice(0, 6).join('\n')); return false }
   };
   const old1 = { id: 'f1', name: 'Старая', ops: JSON.stringify([{ k: 'pen', c: '#e8452f', w: 30, p: [100, 200, 300, 150, 500, 220] }]), fed: 7, last: 1 };
-  const ok = await Promise.all([run(T.tutorial, {}), run(T.kinds, { old: true, local: { 'my-aquarium-1': DONE } }), run(T.game, { local: { 'my-aquarium-1': DONE } }), run(T.cases, { local: { 'my-aquarium-1': { ...DONE, sh: 350 } } }), run(T.dev, { local: { 'my-aquarium-1': DONE } }), run(T.versions, { local: { 'my-aquarium-1': { ...DONE, sh: 77, own: ['neptune'], fish: [{ ...old1, id: 'a1', name: 'Моя', hat: 'neptune' }, { ...old1, id: 'a2', kind: 'wear', name: 'Шляпа' }] } } }), run(T.menu, { local: { 'my-aquarium-1': DONE } }), run(T.wear, { local: { 'my-aquarium-1': DONE } }), run(T.live, { local: { 'my-aquarium-1': DONE } }), run(T.shop, { seed: {}, local: { 'my-aquarium-1': { ...DONE, coins: 200, sh: 60 } } }),
+  const ok = await Promise.all([run(T.tutorial, {}), run(T.kinds, { old: true, local: { 'my-aquarium-1': DONE } }), run(T.game, { local: { 'my-aquarium-1': DONE } }), run(T.cases, { local: { 'my-aquarium-1': { ...DONE, sh: 350 } } }), run(T.dev, { local: { 'my-aquarium-1': DONE } }), run(T.audio, { local: { 'my-aquarium-1': DONE } }), run(T.versions, { local: { 'my-aquarium-1': { ...DONE, sh: 77, own: ['neptune'], fish: [{ ...old1, id: 'a1', name: 'Моя', hat: 'neptune' }, { ...old1, id: 'a2', kind: 'wear', name: 'Шляпа' }] } } }), run(T.menu, { local: { 'my-aquarium-1': DONE } }), run(T.wear, { local: { 'my-aquarium-1': DONE } }), run(T.live, { local: { 'my-aquarium-1': DONE } }), run(T.shop, { seed: {}, local: { 'my-aquarium-1': { ...DONE, coins: 200, sh: 60 } } }),
     run(T.upgrade, { seed: { 'data/users/me/f1': old1, 'data/users/me/settings': { id: 'settings', scene: 1, gone: '[]', tut: 99 } } })]);
   await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();
