@@ -1,0 +1,93 @@
+// node check.js [папка для снимков] — независимые проверки идут параллельно
+const { chromium } = require('playwright'), assert = require('assert'), http = require('http'), fs = require('fs'), path = require('path');
+const out = process.argv[2];
+const fake = ({ seed, local, old }) => { // имитация claude.ai (seed) или отдельного сайта; old = старый Safari
+  if (!sessionStorage.init) { sessionStorage.init = 1; for (const k in local || {}) localStorage[k] = JSON.stringify(local[k]); if (seed) localStorage.fakeDb = JSON.stringify(seed) }
+  if (old) { for (const k of ['showModal', 'close', 'show']) delete HTMLDialogElement.prototype[k]; delete CanvasRenderingContext2D.prototype.roundRect; delete Array.prototype.findLast; delete Object.hasOwn; navigator.canShare = undefined }
+  if (!seed) return;
+  const all = () => JSON.parse(localStorage.fakeDb), put = o => localStorage.fakeDb = JSON.stringify(o), snap = v => ({ exists: !!v, data: () => v });
+  const db = {
+    doc: k => { if (k.split('/').length % 2) throw Error('bad doc path ' + k); return { get: async () => snap(all()[k]), set: async v => { const o = all(); o[k] = v; put(o) }, delete: async () => { const o = all(); delete o[k]; put(o) } } },
+    collection: c => { if (c.split('/').length % 2 === 0) throw Error('bad collection ' + c); return { get: async () => ({ metadata: { fromCache: false }, docs: Object.entries(all()).filter(([k]) => k.slice(0, k.lastIndexOf('/')) === c).map(([, v]) => snap(v)) }) } }
+  };
+  window.claude = { use: async n => ({ db, user: { id: async () => 'me' }, downloads: { save: async f => { window.saved = [f.filename, f.data.size] } } })[n] ?? null };
+};
+const DONE = { tut: 99, day: new Date().toLocaleDateString('sv') };
+const store = (p, id = '1') => p.evaluate(id => JSON.parse(localStorage['my-aquarium-' + id] || '{"fish":[]}'), id);
+const until = (p, f, a) => p.waitForFunction(f, a ?? null, { timeout: 30000 });
+const pen = async (p, ...lines) => {
+  const r = await p.locator('#pad').boundingBox(), P = q => [r.x + q[0] / 640 * r.width, r.y + q[1] / 440 * r.height];
+  for (const l of lines) { await p.mouse.move(...P(l[0])); await p.mouse.down(); for (const q of l) await p.mouse.move(...P(q), { steps: 3 }); await p.mouse.up() }
+};
+const ring = (x, y, a, b) => Array.from({ length: 31 }, (_, i) => [x + a * Math.cos(i / 30 * 6.2832), y + b * Math.sin(i / 30 * 6.2832)]);
+
+const T = {
+  async tutorial(p, shot) { // обучение от начала до конца на отдельном сайте
+    await p.waitForTimeout(500); await shot('1-start'); await p.fill('#cName', 'Ника'); await p.click('#cNext');
+    assert.equal(await p.textContent('#who'), 'Ника');
+    await p.mouse.click(195, 200); await until(p, () => cText.textContent.includes('погладь'));
+    await until(p, () => { const c = document.getElementById('tank'); for (let y = 80; y < 450; y += 22) for (let x = 20; x < 370; x += 22) { c.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, pointerId: 9 })); c.dispatchEvent(new PointerEvent('pointerup', { pointerId: 9 })) } return cText.textContent.includes('жемчужины') });
+    await shot('2-lesson'); await p.click('#cNext'); await p.click('#bDraw'); await p.click('[data-kind=jelly]'); await shot('3-jelly-ghost');
+    await pen(p, ring(320, 150, 130, 90), [[240, 230], [230, 400]], [[320, 240], [330, 410]], [[400, 230], [410, 400]]);
+    await p.click('[data-tool=fill]'); await p.click('[data-c="#ff86c2"]'); await pen(p, [[320, 150]]);
+    await p.click('#wipe'); await p.click('#undo'); await p.click('#done');
+    await p.click('#bShop'); await p.click('#dShop [data-close]'); await shot('4-last-lesson'); await p.click('#cNext');
+    const s = await store(p); assert.equal(s.tut, 99); assert(s.coins >= 40, 'монеты ' + s.coins); assert.equal(s.fish.filter(f => f.kind === 'jelly').length, 1);
+    await p.reload(); await p.waitForTimeout(1200); assert(await p.isHidden('#coach')); assert((await store(p)).coins < s.coins + 20, 'подарок не выдаётся дважды');
+  },
+  async kinds(p, shot) { // краб, растение, домик, перетаскивание, обои
+    const draw = async (k, name, ...l) => { await p.click('#bDraw'); await p.click(`[data-kind=${k}]`); if (k !== 'fish') await shot('5-ghost-' + k); await pen(p, ...l); await p.fill('#name', name); await p.click('#done') };
+    await p.click('#bDraw'); await p.click('[data-tool=fill]'); await pen(p, [[320, 220]]); assert.match(await p.textContent('#toast'), /контур/); await p.click('[data-tool=pen]'); await p.click('#dDraw [data-close]');
+    await draw('crab', 'Щип', ring(320, 250, 140, 80), [[200, 200], [130, 120]], [[440, 200], [510, 120]], [[220, 310], [180, 380]], [[420, 310], [460, 380]]);
+    await p.evaluate(() => document.querySelector('[data-c="#5bc84c"]').click()); await draw('plant', 'Листик', [[320, 430], [300, 250], [330, 30]], [[315, 300], [420, 200]], [[312, 220], [200, 120]]);
+    await draw('thing', 'Дом', [[200, 420], [200, 200], [320, 60], [440, 200], [440, 420], [200, 420]]);
+    let s = await store(p); assert.deepEqual(s.fish.map(f => [f.kind, f.name]), [['crab', 'Щип'], ['plant', 'Листик'], ['thing', 'Дом']]); assert.equal(s.coins, 30);
+    await p.waitForTimeout(700); await shot('6-kinds');
+    const g = await p.locator('#tank').boundingBox(), xs = async () => (await store(p)).fish.filter(f => f.kind !== 'crab').map(f => f.x), was = await xs();
+    for (let n = 0; n < 12 && String(await xs()) === String(was); n++) { // краб может загородить дом, тогда пробуем ещё раз
+      const x = g.x + g.width * (.04 + was[1] * .92), y = g.y + g.height * .82; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + (was[1] > .45 ? -90 : 90), y, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(400);
+    }
+    assert.notDeepEqual(await xs(), was, 'украшение сдвинуто');
+    await p.click('#bFeed'); await p.click('#bFeed'); await until(p, () => JSON.parse(localStorage['my-aquarium-1']).fish.filter(f => f.fed > 0).length >= 4); // едят и рыбки, и краб
+    await p.click('#bWall'); await until(p, () => shot.naturalWidth > 0); await shot('7-wall');
+    const [d] = await Promise.all([p.waitForEvent('download'), p.click('#save')]); assert.equal(d.suggestedFilename(), 'moi-akvarium.png');
+  },
+  async shop(p, shot) { // покупка, нехватка, наряды, имена, возврат, аккаунты; всё через базу
+    await p.waitForTimeout(400); await p.click('#bShop'); await shot('8-shop'); assert.equal(await p.locator('#goods li').count(), 6);
+    const buy = n => p.locator('#goods li', { hasText: n }).locator('button').click();
+    await buy('Сундук'); await buy('Вулкан'); assert.equal((await store(p)).coins, 120); await shot('8-shop2');
+    await p.click('[data-tab=hats]'); await shot('9-hats'); await buy('Корона'); await buy('Очки'); assert.equal((await store(p)).coins, 55);
+    await p.click('[data-tab=back]'); await buy('Льды'); assert.equal((await store(p)).coins, 15); await buy('Конфеты'); assert.equal((await store(p)).coins, 15); assert.match(await p.textContent('#toast'), /Не хватает/); await shot('10-backs');
+    await p.click('#dShop [data-close]'); await p.click('#bList');
+    const wear = p.locator('#list .wear'); for (let i = 0; i < 3; i++) for (let j = 0; j <= i % 2; j++) await wear.nth(i).click();
+    await p.locator('#list .nm').first().fill('Адмирал'); await p.locator('#list .nm').first().press('Enter');
+    await p.locator('#list li').last().locator('.nm').fill('Везувий'); await p.locator('#list .nm').last().press('Enter'); await shot('11-list');
+    let s = await store(p); assert(s.fish.some(f => f.name === 'Адмирал' && f.hat)); assert(s.fish.some(f => f.name === 'Везувий' && f.t === 'volcano'));
+    await p.click('#dList [data-close]'); await p.waitForTimeout(900); await shot('12-dressed');
+    await p.click('#bList'); const b = p.locator('#list li').nth(3).locator('button').last(); await b.click(); await b.click(); assert.equal((await store(p)).coins, 45); await p.click('#dList [data-close]');
+    // второй аккаунт отдельно от первого
+    await p.click('#bMe'); await p.click('#newAcc'); await p.fill('#cName', 'Макс'); await p.click('#cNext'); await p.click('#cSkip'); assert.equal(await p.textContent('#coins'), '20');
+    await p.click('#bMe'); await shot('13-accounts'); const second = await p.evaluate(() => JSON.parse(localStorage['my-aquarium-accounts']).cur); await p.locator('#accs li').first().locator('.go').click(); assert.equal(await p.textContent('#coins'), '45');
+    // новое устройство: всё приходит из базы
+    await p.waitForTimeout(4200); await p.evaluate(() => { const d = localStorage.fakeDb; localStorage.clear(); localStorage.fakeDb = d }); await p.reload(); await until(p, () => coins.textContent === '45');
+    s = await store(p); assert(s.fish.some(f => f.name === 'Адмирал' && f.hat)); assert.equal(s.scene, 3); assert.equal(s.fish.filter(f => f.kind === 'shop').length, 1);
+    await p.click('#bMe'); assert.equal(await p.locator('#accs li').count(), 2); const del = p.locator('#accs li').last().locator('button').last(); await del.click(); await del.click();
+    await until(p, id => !localStorage.fakeDb.includes('/lists/p' + id), second); await p.reload(); await p.waitForTimeout(500); await p.click('#bMe'); assert.equal(await p.locator('#accs li').count(), 1);
+  },
+  async upgrade(p, shot) { // рыбка из прошлой версии сохраняется
+    await until(p, () => coins.textContent === '20'); let s = await store(p); assert.deepEqual(s.fish.map(f => [f.name, f.fed, f.kind]), [['Старая', 7, 'fish']]); assert.equal(s.scene, 1);
+    for (const [w, h] of [[360, 640], [1100, 760]]) { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(300); await shot('14-' + w); assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('footer button')].every(b => b.scrollWidth <= b.clientWidth + 1)), 'ширина ' + w) }
+  }
+};
+(async () => {
+  const srv = http.createServer((q, r) => { if (q.url !== '/') { r.statusCode = 404; return r.end() } r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(path.join(__dirname, 'index.html'))) }).listen(0), b = await chromium.launch();
+  const run = async (f, arg) => {
+    const c = await b.newContext({ viewport: { width: 390, height: 780 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 2 }), p = await c.newPage(), errs = [];
+    p.setDefaultTimeout(12000); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(fake, arg); await p.goto('http://localhost:' + srv.address().port);
+    try { await f(p, n => out && p.screenshot({ path: path.join(out, n + '.png') })); assert.deepEqual(errs, []); console.log('OK', f.name, arg.old ? 'old' : ''); return true } catch (e) { console.error('FAIL', f.name, errs, e.stack.split('\n').slice(0, 6).join('\n')); return false }
+  };
+  const old1 = { id: 'f1', name: 'Старая', ops: JSON.stringify([{ k: 'pen', c: '#e8452f', w: 30, p: [100, 200, 300, 150, 500, 220] }]), fed: 7, last: 1 };
+  const ok = await Promise.all([run(T.tutorial, {}), run(T.kinds, { old: true, local: { 'my-aquarium-1': DONE } }), run(T.shop, { seed: {}, local: { 'my-aquarium-1': { ...DONE, coins: 200 } } }),
+    run(T.upgrade, { seed: { 'data/users/me/f1': old1, 'data/users/me/settings': { id: 'settings', scene: 1, gone: '[]', tut: 99 } } })]);
+  await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);
+})();
