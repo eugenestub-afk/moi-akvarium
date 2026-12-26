@@ -142,7 +142,9 @@ h2:focus{outline:0;box-shadow:none}
 .zen #bPlay,.zen #bSound{display:none}
 .shell{width:24px;height:24px;flex:none;display:inline-block;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 19L2 11a3 3 0 0 1 2-5 4 4 0 0 1 5-3 4 4 0 0 1 6 0 4 4 0 0 1 5 3 3 3 0 0 1 2 5l-6 8v3H8z' fill='%23ff9fb8' stroke='%23c9446d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M10 18L6 9M12 18V6M14 18l4-9' fill='none' stroke='%23c9446d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 #bCase{position:absolute;top:84px;right:14px;display:flex;align-items:center;gap:6px;font-weight:700;box-shadow:0 4px #6b3f22;border:3px solid #c98a52;background:#fff4dc}
-.zen #bCase{display:none}
+.zen #bCase,.zen #bDev{display:none}
+#bDev{position:absolute;top:84px;left:14px;padding:6px 9px;box-shadow:0 4px #6b3f22;border:3px solid #c98a52;background:var(--sun)}
+#devs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
 #trunks{grid-template-columns:repeat(2,minmax(0,1fr))}
 #trunks img{border:0;background:none;box-shadow:none;outline:0;border-radius:0;width:130px;height:130px}
 .cards small{font-size:14px;line-height:1.3}
@@ -173,6 +175,7 @@ h2:focus{outline:0;box-shadow:none}
 <main>
   <canvas id="tank" role="img" aria-label="Аквариум с твоими рыбками"></canvas>
   <button id="bPlay"><i class="shell"></i>Играть</button>
+  <button id="bDev" aria-label="Панель создателя" hidden><svg viewBox="0 0 24 24"><path d="M4 18h16M4 15L3 6l5 4 4-6 4 6 5-4-1 9z"/></svg></button>
   <button id="bCase">Сундуки <b id="shells">0</b><i class="shell"></i></button>
   <button id="bSound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="waves" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path id="cross" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
   <time id="clock" hidden></time><button id="zenOut" hidden>Выйти</button>
@@ -233,6 +236,12 @@ h2:focus{outline:0;box-shadow:none}
   <h3>Коллекция</h3>
   <ul id="loots" class="cards"></ul>
   <p class="note">Ракушки дают только в мини-игре. За настоящие деньги сундуки не продаются.</p>
+</div></dialog>
+
+<dialog id="dDev" aria-label="Панель создателя"><div class="in">
+  <div class="row bar"><h2>Панель создателя</h2><button data-close>Назад</button></div>
+  <p><b>CataseqYT</b>, сейчас у тебя: <span id="devNow"></span>.</p>
+  <div id="devs"></div>
 </div></dialog>
 
 <dialog id="dLoot" aria-label="Что в сундуке"><div id="lBox" aria-live="polite"><img id="lPic" alt=""><h2 id="lT"></h2><small id="lR" class="rare"></small><button id="lUse" class="go"></button><button id="lOk"></button></div></dialog>
@@ -567,7 +576,7 @@ function refill(){ // привести живых жителей к сохран
     if(d.kind==='crab')[f.x,f.y]=spot(d,W,H);return f}).filter(Boolean);
 }
 function puff(x,y,n=8){for(let i=0;i<n;i++)bub.push({x:x+(R()-.5)*50*U,y:y+(R()-.5)*30*U,r:(2+R()*6)*U,p:R()*9})}
-function hud(){$('coins').textContent=st.coins;$('shells').textContent=st.sh;const a=me();$('who').textContent=a.name;$('who').hidden=!a.name}
+function hud(){$('coins').textContent=st.coins;$('shells').textContent=st.sh;$('bDev').hidden=!isDev();const a=me();$('who').textContent=a.name;$('who').hidden=!a.name}
 function earn(n,x=W/2,y=H/2,sh=0){st[sh?'sh':'coins']+=n;hearts.push({coin:n,sh,x,y:y-20*U,r:9*U,a:1.3,p:0});keepSet(3000);hud();snd('coin')}
 function pay(f){if(Date.now()-(f.paid||0)<2e4)return;f.paid=Date.now();earn(1,f.x+24*U,f.y)} // не чаще раза в 20 секунд от каждого
 function pet(f,x=f.x,y=f.y,n=1){f.joy=1.6;f.tag=2.4;for(let i=0;i<n;i++)hearts.push({x:x+(R()-.5)*24*U,y:y-12*U,r:(6+R()*5)*U,a:1,p:R()*9});pay(f);snd('pet');ev('pet')}
@@ -740,7 +749,7 @@ function menu(){
   const li=document.createElement('li'),b=btn('',newTank,'plus');b.id='newAcc';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Новый аквариум';li.append(b);ul.append(li);
 }
 function openMenu(){snapTank();zen(false);menu();if(!isOpen('dAcc'))openD('dAcc')}
-function enter(id){const w=id===acc.cur?null:switchTo(id);closeD('dAcc');Promise.resolve(w).catch(()=>{}).then(gift)}
+function enter(id){const w=id===acc.cur?null:switchTo(id);closeD('dAcc');hud();Promise.resolve(w).catch(()=>{}).then(gift)}
 function newTank(){const id=newId();acc.list.push({id,name:'',c:acc.list.length%6});keepAcc();enter(id)}
 function switchTo(id){acc.cur=id;write(AK,acc);st=stateOf(id);fish=[];food=[];hearts=[];held=drag=null;draft=blank();warm();makeBack();hud();tutor();return sync(st)}
 async function removeAcc(id){acc.list=acc.list.filter(a=>a.id!==id);acc.gone.push(id);keepAcc();try{localStorage.removeItem('my-aquarium-'+id)}catch{}delete states[id];try{localStorage.removeItem(picKey(id))}catch{}
@@ -887,7 +896,7 @@ function gameStep(dt){
   if(G.next<=0){const q=R(),k=q<.2+hard*.18?'anchor':q>.93?'gold':'shell';G.items.push({k,x:w*(.08+R()*.84),y:-30*u,v:(150+hard*170)*u*(.85+R()*.3),r:(k==='shell'?12:k==='gold'?15:20)*u,a:R()*6});G.next=.62-hard*.27}
   for(const i of G.items){i.y+=i.v*dt;i.a+=dt*2;
     if(Math.abs(i.x-G.x)<fw*.36+i.r*.7&&Math.abs(i.y-y)<fh*.36+i.r*.7){i.y=1e9;
-      if(i.k==='anchor'){if(!G.hurt){G.life--;G.hurt=1.2;snd('hit')}}else{const n=i.k==='gold'?5:1;G.score+=n;snd('coin');G.s.hearts.push({coin:n,sh:1,x:i.x,y:y-fh/2,r:9*u,a:1,p:0})}}}
+      if(i.k==='anchor'){if(!G.hurt){if(!god)G.life--;G.hurt=1.2;snd('hit')}}else{const n=i.k==='gold'?5:1;G.score+=n;snd('coin');G.s.hearts.push({coin:n,sh:1,x:i.x,y:y-fh/2,r:9*u,a:1,p:0})}}}
   G.items=G.items.filter(i=>i.y<h+40*u);for(const q of G.s.hearts){q.y-=70*u*dt;q.a-=dt*1.3}G.s.hearts=G.s.hearts.filter(q=>q.a>0);
   gameHud();if(G.t<=0||G.life<=0){G.t=Math.max(0,G.t);gameEnd()}
 }
@@ -939,6 +948,24 @@ function openCase(k){
 $('dLoot').addEventListener('close',()=>{clearTimeout(lootT);cases()});
 const openCases=()=>{cases();openD('dCase')};
 $('bCase').onclick=openCases;$('gCase').onclick=()=>{closeD('dGame');openCases()};$('cPlay').onclick=()=>{closeD('dCase');gameOpen()};
+
+/* ---------- Панель создателя: видна, если один из аквариумов назван ником создателя ---------- */
+// ponytail: это не защита, а секрет: сервера нет, каждый меняет только свою игру в своём браузере
+const isDev=()=>acc.list.some(a=>a.name.trim().toLowerCase()==='cataseqyt');
+const DEV=[
+ ['+100 жемчужин',()=>{st.coins+=100}],['+1000 жемчужин',()=>{st.coins+=1000}],['+50 ракушек',()=>{st.sh+=50}],['+500 ракушек',()=>{st.sh+=500}],
+ ['Открыть все наряды',()=>unlock(Object.keys(HATS))],['Открыть все вещи из сундуков',()=>unlock([...lootOf('hat'),...lootOf('dec').map(id=>lootKey('dec',id))])],['Открыть все фоны',()=>unlock(scenes.map((s,i)=>'back'+i))],
+ ['Все рыбки большие',()=>grow(60)],['Все рыбки маленькие',()=>grow(0)],['Подарок дня ещё раз',()=>{st.day='';gift()}]];
+const unlock=l=>{st.own=[...new Set([...st.own,...l])]},grow=n=>{for(const f of fish)if(!still(f)){f.d.fed=n;keep(f.d)}};
+let god=false;
+function dev(){
+  const g=$('devs'),b=(t,fn,ask)=>{const run=()=>{fn();keepSet();hud();dev();toast('Готово!')};g.append(ask?sure(t,ask,run):btn(t,run))};g.textContent='';
+  $('devNow').textContent=many(st.coins,'жемчужина','жемчужины','жемчужин')+', '+many(st.sh,'ракушка','ракушки','ракушек');
+  for(const[t,fn]of DEV)b(t,fn);
+  b('Бессмертие в мини-игре: '+(god?'включено':'выключено'),()=>{god=!god});g.lastChild.setAttribute('aria-pressed',god);
+  b('Обнулить жемчужины и ракушки',()=>{st.coins=st.sh=0},'Точно обнулить?');
+}
+$('bDev').onclick=()=>{dev();openD('dDev')};
 
 /* ---------- Старт ---------- */
 if(!$('dDraw').showModal)document.documentElement.classList.add('old');

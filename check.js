@@ -84,6 +84,15 @@ const T = {
     await p.click('#bCase'); await p.locator('#loots button', { hasText: 'Поставить' }).click(); assert.equal((await store(p)).fish.length, 1, 'вещь можно вернуть из коллекции');
     await p.click('#bCase'); await p.locator('#loots button', { hasText: 'Надеть' }).last().click(); await p.locator('#list .wear').first().click(); assert.equal(await p.locator('#wears li').count(), 7); await p.locator('#wears li', { hasText: 'Корона Нептуна' }).locator('.pic').click(); await shot('32-crown');
   },
+  async dev(p, shot) { // панель создателя: видна только с нужным названием, работает и сохраняется
+    await p.waitForTimeout(900); assert(await p.isHidden('#bDev'), 'у обычного игрока панели нет');
+    await p.click('#bMe'); await p.locator('#accs .nm').first().fill('CataseqYT'); await p.locator('#accs .nm').first().press('Enter'); await enter(p); await shot('33-dev-button'); await p.click('#bDev');
+    const tap = t => p.locator('#devs button', { hasText: t }).click(); for (const t of ['+1000 жемчужин', '+50 ракушек', 'все наряды', 'из сундуков', 'все фоны', 'большие', 'Бессмертие']) await tap(t); await shot('34-dev');
+    let s = await store(p); assert.equal(s.coins, 1000); assert.equal(s.sh, 50); assert(['crown', 'neptune', 'd-portal', 'back4'].every(k => s.own.includes(k))); assert.equal(new Set(s.own).size, s.own.length); assert.equal(s.fish.filter(f => f.fed === 60).length, 3);
+    await tap('Подарок дня'); assert.equal((await store(p)).coins, 1020); await tap('Обнулить'); assert.equal((await store(p)).coins, 1020, 'сначала переспрашивает'); await p.locator('#devs button').last().click(); assert.equal((await store(p)).coins, 0); await p.click('#dDev [data-close]');
+    await p.click('#bPlay'); await p.click('#gGo'); for (let i = 0; i < 60 && await p.isHidden('#gPanel'); i++) { await p.mouse.move(i % 2 ? 60 : 330, 600, { steps: 6 }); await p.waitForTimeout(60) }
+    await until(p, () => !gPanel.hidden); assert.equal(await p.getAttribute('#gLife', 'aria-label'), 'Жизни: 3');
+  },
   async menu(p, shot) { // меню: войти, выйти, новый аквариум рядом со старым, удалить
     await p.waitForTimeout(900); await shot('23-menu-first'); await enter(p); assert(await p.isHidden('#dAcc'));
     await p.click('#bDraw'); await pen(p, ring(320, 220, 120, 80)); await p.fill('#name', 'Первая'); await p.click('#done'); await p.click('#bMe'); assert(await p.isVisible('#dAcc'));
@@ -138,7 +147,7 @@ const T = {
     try { await f(p, n => out && p.screenshot({ path: path.join(out, n + '.png') })); assert.deepEqual(errs, []); console.log('OK', f.name, arg.old ? 'old' : ''); return true } catch (e) { console.error('FAIL', f.name, errs, e.stack.split('\n').slice(0, 6).join('\n')); return false }
   };
   const old1 = { id: 'f1', name: 'Старая', ops: JSON.stringify([{ k: 'pen', c: '#e8452f', w: 30, p: [100, 200, 300, 150, 500, 220] }]), fed: 7, last: 1 };
-  const ok = await Promise.all([run(T.tutorial, {}), run(T.kinds, { old: true, local: { 'my-aquarium-1': DONE } }), run(T.game, { local: { 'my-aquarium-1': DONE } }), run(T.cases, { local: { 'my-aquarium-1': { ...DONE, sh: 350 } } }), run(T.menu, { local: { 'my-aquarium-1': DONE } }), run(T.wear, { local: { 'my-aquarium-1': DONE } }), run(T.live, { local: { 'my-aquarium-1': DONE } }), run(T.shop, { seed: {}, local: { 'my-aquarium-1': { ...DONE, coins: 200, sh: 60 } } }),
+  const ok = await Promise.all([run(T.tutorial, {}), run(T.kinds, { old: true, local: { 'my-aquarium-1': DONE } }), run(T.game, { local: { 'my-aquarium-1': DONE } }), run(T.cases, { local: { 'my-aquarium-1': { ...DONE, sh: 350 } } }), run(T.dev, { local: { 'my-aquarium-1': DONE } }), run(T.menu, { local: { 'my-aquarium-1': DONE } }), run(T.wear, { local: { 'my-aquarium-1': DONE } }), run(T.live, { local: { 'my-aquarium-1': DONE } }), run(T.shop, { seed: {}, local: { 'my-aquarium-1': { ...DONE, coins: 200, sh: 60 } } }),
     run(T.upgrade, { seed: { 'data/users/me/f1': old1, 'data/users/me/settings': { id: 'settings', scene: 1, gone: '[]', tut: 99 } } })]);
   await b.close(); srv.close(); process.exit(ok.every(Boolean) ? 0 : 1);
 })();
