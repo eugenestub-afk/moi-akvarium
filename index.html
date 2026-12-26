@@ -129,6 +129,8 @@ dialog button[aria-pressed=true]{background:#c9361f;color:#fff}
 #pad{border:6px solid #c98a52;background:#eefaf8}
 h2:focus{outline:0;box-shadow:none}
 #shopHint{font-weight:700}
+.small{background:linear-gradient(#1597b0,#083a5e);width:min(380px,calc(100% - 32px));height:-webkit-fit-content;height:fit-content;margin:auto;border-radius:26px;border:4px solid #c98a52}
+#pass{display:grid;gap:12px;padding:22px;text-align:center}#pass .nm{font-size:18px}
 #ver{flex:1;min-width:0;width:auto;font-size:16px;color:var(--ink)}#vers .row{flex-wrap:nowrap}
 .banned .pic{filter:grayscale(1);opacity:.6}
 #accs img{width:100%;height:auto;aspect-ratio:400/260;margin:0;border-radius:16px;border-width:6px;object-fit:cover}
@@ -257,8 +259,11 @@ h2:focus{outline:0;box-shadow:none}
   <div class="row bar"><h2 tabindex="-1" autofocus>Мои аквариумы</h2><button id="again">Обучение</button></div>
   <p>Выбери аквариум или сделай новый. Всё сохраняется само.</p>
   <ul id="accs" class="cards"></ul>
+  <div class="note"><h3>Играть на другом устройстве</h3><p>Нажми «Сохранить с паролем» и перешли себе файл. На другом устройстве открой его здесь. Без пароля файл не откроется.</p><button id="bFile">Открыть файл аквариума</button><input id="file" type="file" hidden aria-label="Файл аквариума"></div>
   <form id="vers" class="note"><label for="ver"><b>Версия игры</b></label><div class="row"><select id="ver" class="nm"></select><button class="go">Открыть</button></div><p id="verT"></p></form>
 </div></dialog>
+
+<dialog id="dPass" class="small" aria-label="Пароль"><form id="pass"><h2 id="pT"></h2><p id="pP"></p><input id="p1" class="nm" type="password" maxlength="64" placeholder="Пароль" aria-label="Пароль"><input id="p2" class="nm" type="password" maxlength="64" placeholder="Пароль ещё раз" aria-label="Пароль ещё раз"><button id="pGo" class="go"></button><button id="pNo" type="button">Отмена</button></form></dialog>
 
 <dialog id="dWall" aria-label="Обои для телефона"><div class="in">
   <div class="row bar"><h2>Обои для телефона</h2><button data-close>Назад</button></div>
@@ -283,7 +288,7 @@ const $=i=>document.getElementById(i), R=Math.random, TAU=Math.PI*2, clamp=(v,a,
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:Math.max(1,Math.round(w)),height:Math.max(1,Math.round(h))});
 let toastT;
-function toast(s){const e=$('toast');(document.querySelector('dialog[open]')||document.body).append(e);e.hidden=false;e.textContent=s;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+function toast(s){const e=$('toast');([...document.querySelectorAll('dialog[open]')].pop()||document.body).append(e);e.hidden=false;e.textContent=s;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 const isOpen=i=>$(i).hasAttribute('open'),openD=i=>{const d=$(i);d.showModal?d.showModal():d.setAttribute('open','')},closeD=i=>{const d=$(i);d.close?d.close():d.removeAttribute('open')}; // запасной путь для iOS < 15.4
 
 /* ---------- Рисунок: список действий, который можно повторить ---------- */
@@ -798,12 +803,13 @@ function menu(){
     const n=nameBox(a.name,'Название аквариума',q=>{a.name=q.value.trim();im.alt='Открыть: '+title(a,i);keepAcc();hud()});n.placeholder=title(a,i);
     const live=s.fish.filter(f=>f.kind!=='wear').length+guests.filter(g=>!s.gone.includes(g.id)&&!s.fish.some(f=>f.id===g.id)).length;
     t.textContent=many(live,'житель','жителя','жителей')+', '+many(s.coins,'жемчужина','жемчужины','жемчужин');if(banned(a)){li.className='banned';t.textContent='Забанен создателем'}
-    li.append(p,n,t,btn('Играть',()=>enter(a.id),'go'));
+    li.append(p,n,t,btn('Играть',()=>enter(a.id),'go'));if(!banned(a))li.append(btn('Сохранить с паролем',()=>askPass({a}),'lock'));
     if(acc.list.length>1)li.append(sure('Удалить','Точно удалить?',()=>{removeAcc(a.id);menu()}));ul.append(li)});
   const li=document.createElement('li'),b=btn('',newTank,'plus');b.id='newAcc';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Новый аквариум';li.append(b);ul.append(li);
 }
 function openMenu(){snapTank();zen(false);menu();if(!isOpen('dAcc'))openD('dAcc')}
-function enter(id){if(banned(acc.list.find(a=>a.id===id)))return toast('Этот аквариум забанен создателем');const w=id===acc.cur?null:switchTo(id);closeD('dAcc');hud();Promise.resolve(w).catch(()=>{}).then(gift)}
+function enter(id){navigator.storage?.persist?.().catch(()=>{}); // просим браузер не стирать сохранения
+  if(banned(acc.list.find(a=>a.id===id)))return toast('Этот аквариум забанен создателем');const w=id===acc.cur?null:switchTo(id);closeD('dAcc');hud();Promise.resolve(w).catch(()=>{}).then(gift)}
 function newTank(){const id=newId();acc.list.push({id,name:'',c:acc.list.length%6});keepAcc();enter(id)}
 function switchTo(id){acc.cur=id;write(AK,acc);st=stateOf(id);fish=[];food=[];hearts=[];held=drag=null;draft=blank();warm();makeBack();hud();tutor();return sync(st)}
 async function removeAcc(id){acc.list=acc.list.filter(a=>a.id!==id);acc.gone.push(id);keepAcc();try{localStorage.removeItem('my-aquarium-'+id)}catch{}delete states[id];try{localStorage.removeItem(picKey(id))}catch{}
@@ -860,10 +866,10 @@ function still2blob(){ // картинка в полном размере экр
   const q=Math.max(devicePixelRatio||1,screen.height>screen.width?1:3),m=mk(wp.W*q,wp.H*q);onStage({...wp,D:q,cx:m.getContext('2d')},()=>{makeBack();paint()});return new Promise(r=>m.toBlob(r,'image/png'))}
 let dl=null;const own=self===top; // отдельный сайт, не окно Claude
 window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
-async function saveFile(blob,name){ // true, если файл отдан телефону
+async function saveFile(blob,name,plain){ // true, если файл отдан телефону
   const f=new File([blob],name,{type:blob.type.split(';')[0]});
   if(dl)await dl.save({filename:name,data:blob});
-  else if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]}); // iPhone: «Сохранить изображение» или «Сохранить видео»
+  else if(!plain&&navigator.canShare?.({files:[f]}))await navigator.share({files:[f]}); // iPhone: «Сохранить изображение» или «Сохранить видео»
   else if(own){const u=URL.createObjectURL(blob);Object.assign(document.createElement('a'),{href:u,download:name}).click();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
   else return false;return true}
 $('save').onclick=async()=>{
@@ -1076,6 +1082,32 @@ $('gift').onsubmit=e=>{e.preventDefault();takeCode($('code').value)};
 for(const sh of[0,1])$(sh?'codeM':'codeP').onclick=()=>{const n=giftN();$('devCode').textContent=makeCode(n,sh);$('devCode').hidden=$('devCopy').hidden=false};
 $('devCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('devCode').textContent);toast('Код скопирован')}catch{toast('Выдели код и скопируй')}};
 $('bDev').onclick=()=>{dev();openD('dDev')};
+
+/* ---------- Аквариум в файле под паролем: перенос на другое устройство и запасная копия ---------- */
+// ponytail: файл носит сам игрок, сервера нет; вход по сети потребует сервер. Забытый пароль восстановить нельзя: ключ получается только из него
+const b64=u=>{let s='';for(const b of new Uint8Array(u))s+=String.fromCharCode(b);return btoa(s)},un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function passKey(pass,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:3e5},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lockUp(a,pass){const{fish,gone,scene,coins,own,day,tut,best,sh}=stateOf(a.id),s=crypto.getRandomValues(new Uint8Array(16)),i=crypto.getRandomValues(new Uint8Array(12));
+  const d=await crypto.subtle.encrypt({name:'AES-GCM',iv:i},await passKey(pass,s),new TextEncoder().encode(JSON.stringify({name:a.name,c:a.c,st:{fish,gone,scene,coins,own,day,tut,best,sh}})));
+  return new Blob([JSON.stringify({app:'moi-akvarium',v:1,s:b64(s),i:b64(i),d:b64(d)})],{type:'application/json'})}
+async function openUp(j,pass){const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(j.i)},await passKey(pass,un64(j.s)),un64(j.d));return JSON.parse(new TextDecoder().decode(d))}
+let passFor=null; // {a} сохраняем аквариум, {j} открываем файл
+function askPass(q){if(!window.crypto?.subtle)return toast('Этот браузер не умеет шифровать');passFor=q;const s=!!q.a;$('pT').textContent=s?'Придумай пароль':'Введи пароль';$('pP').textContent=s?'Запиши пароль на бумажке: если забудешь, файл не откроется никогда. Не бери пароль от почты или других игр.':'Это пароль, который владелец придумал для этого файла.';
+  $('p1').value=$('p2').value='';$('p2').hidden=!s;$('p1').autocomplete=$('p2').autocomplete=s?'new-password':'off';$('pGo').textContent=s?'Сохранить файл':'Открыть';$('pGo').disabled=false;openD('dPass')}
+$('pass').onsubmit=async e=>{e.preventDefault();const{a,j}=passFor,v=$('p1').value;
+  if(a&&v.length<6)return toast('Нужно хотя бы 6 букв или цифр');if(a&&v!==$('p2').value)return toast('Пароли не совпали');
+  $('pGo').disabled=true;
+  try{
+    if(a){const f=await lockUp(a,v);await saveFile(f,'akvarium-'+(a.name.replace(/[^\p{L}\p{N}]+/gu,'-')||'moi')+'.json',1);closeD('dPass');toast('Файл сохранён в загрузки')}
+    else{let o;try{o=await openUp(j,v)}catch{return toast('Пароль не подошёл')}
+      const id=newId(),k='my-aquarium-'+id;write(k,{...o.st,fish:arr(o.st?.fish).map(f=>({...f,u:1})),su:1});if(!localOk){localStorage.removeItem(k);return toast('В браузере не хватает места')}
+      acc.list.push({id,name:String(o.name||'').slice(0,16),c:(+o.c||0)%6});keepAcc();closeD('dPass');menu();toast('Аквариум добавлен')}
+  }catch{toast('Не получилось. Попробуй ещё раз')}finally{$('pGo').disabled=false;$('p1').value=$('p2').value=''}};
+$('pNo').onclick=()=>closeD('dPass');
+$('file').onchange=async()=>{const f=$('file').files[0];$('file').value='';if(!f)return;let j;try{j=f.size<2e7&&JSON.parse(await f.text())}catch{}
+  if(j?.app==='moi-akvarium'&&[j.s,j.i,j.d].every(x=>typeof x==='string'))askPass({j});else toast('Это не файл аквариума')};
+$('bFile').onclick=()=>$('file').click();
 
 /* ---------- Прошлые версии: готовые страницы old/N.html, делает old/make.sh ---------- */
 const VERS=['Самая первая','Наряды и живые обои','Дно океана и мини-игра','Меню аквариумов','Ракушки и сундуки','Объёмные вещи','Новая, с музыкой'];
