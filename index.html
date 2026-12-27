@@ -158,6 +158,7 @@ h2:focus{outline:0;box-shadow:none}
 .shell{width:24px;height:24px;flex:none;display:inline-block;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 19L2 11a3 3 0 0 1 2-5 4 4 0 0 1 5-3 4 4 0 0 1 6 0 4 4 0 0 1 5 3 3 3 0 0 1 2 5l-6 8v3H8z' fill='%23ff9fb8' stroke='%23c9446d' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M10 18L6 9M12 18V6M14 18l4-9' fill='none' stroke='%23c9446d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat}
 #bCase{position:absolute;top:84px;right:14px;display:flex;align-items:center;gap:6px;font-weight:700;box-shadow:0 4px #6b3f22;border:3px solid #c98a52;background:#fff4dc}
 .zen #bCase,.zen #bDev,.zen #bRoom,.zen #bPal,.zen #palBar{display:none}
+#evBar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:94%;padding:6px 14px;border-radius:14px;background:#ffd34d;color:#0b3040;border:3px solid #c98a52;pointer-events:none}.pals #evBar{bottom:110px}.zen #evBar{display:none}#memoT{color:var(--ink);font-weight:700;white-space:pre-line;overflow-wrap:anywhere;margin:0}#devM{width:100%}#devA{display:inline-block;padding:10px 14px;border-radius:14px;background:#c5e7ea;color:var(--ink);font-weight:700}#devE{width:auto}
 #bDev{position:absolute;top:142px;left:14px;padding:6px 9px;box-shadow:0 4px #6b3f22;border:3px solid #c98a52;background:var(--sun)}
 .note button:not(.go){background:#c5e7ea}#devN,#devL{width:110px}#code{flex:1;min-width:0;width:auto}#devCode{font-size:20px;letter-spacing:1px;user-select:all;-webkit-user-select:all}#gift .row{flex-wrap:nowrap}
 #trunks{grid-template-columns:repeat(2,minmax(0,1fr))}#trunks li:last-child{grid-column:1/-1}@media(min-width:620px){#trunks{grid-template-columns:repeat(3,minmax(0,1fr))}#trunks li:last-child{grid-column:auto}}
@@ -181,7 +182,7 @@ h2:focus{outline:0;box-shadow:none}
 .wide{width:100%;max-width:none;height:100%;border-radius:0;margin:0;overflow:hidden;background:#0a2a4a}
 #g3{width:100%;height:100%;display:block;touch-action:none;outline:0}
 .out{position:absolute;top:14px;right:14px;box-shadow:0 4px #6b3f22;border:3px solid #c98a52}
-.dock{position:absolute;left:10px;right:10px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}.dock button{border:3px solid #c98a52;box-shadow:0 4px #6b3f22;font-weight:700;padding:8px 12px}
+#rCab{right:auto;left:14px}.dock{position:absolute;left:10px;right:10px;bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center}.dock button{border:3px solid #c98a52;box-shadow:0 4px #6b3f22;font-weight:700;padding:8px 12px}
 #no3{position:absolute;left:16px;right:16px;top:30%;max-width:420px;margin:auto}
 #yRes{position:absolute;top:14px;left:14px;display:flex;gap:10px;align-items:center;background:#0b3040d9;border-radius:14px;padding:9px 14px;font-size:22px;line-height:26px}#yRes i{width:16px;height:16px;border-radius:50%}
 #dPC{background:linear-gradient(160deg,#1fb5c9,#1a4f9c)}#desk{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px 8px}#desk button{background:none;color:#fff;font-weight:700;font-size:16px;padding:4px;display:grid;gap:6px;justify-items:center;text-shadow:0 1px 3px #003}#desk img{width:76px;height:76px;border-radius:20px;box-shadow:0 5px 12px #0005}
@@ -227,7 +228,7 @@ textarea{font:inherit;font-size:16px;color:var(--ink);width:100%;border:2px soli
   <button id="bCase">Сундуки <b id="shells">0</b><i class="shell"></i></button>
   <button id="bSound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="no" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button>
   <button id="bMusic"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 9.500l11-2"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/><path class="no" d="M3 3l18 18"/></svg></button>
-  <time id="clock" hidden></time><button id="zenOut" hidden>Выйти</button>
+  <b id="evBar" role="status" hidden></b><time id="clock" hidden></time><button id="zenOut" hidden>Выйти</button>
   <section id="keys" aria-label="Ракушечное пианино" hidden><div id="kRow"></div><div class="row"><button id="kMine">Моя песня</button><button id="kDemo">Послушать пример</button><button id="kEnd">Закрыть</button></div></section>
   <section id="palBar" aria-label="Игра с другом" hidden><b id="palN"></b><div id="says"></div><button id="palGo" class="go">Наперегонки</button><button id="palEnd">Закончить</button></section>
   <section id="coach" aria-live="polite" hidden><img id="cPic" alt=""><div><p id="cText"></p><input id="cName" maxlength="16" placeholder="Название" aria-label="Название аквариума" autocomplete="off"><div class="row"><button id="cNext" class="go"></button><button id="cSkip">Пропустить</button></div></div></section>
@@ -242,7 +243,7 @@ textarea{font:inherit;font-size:16px;color:var(--ink);width:100%;border:2px soli
 
 <dialog id="dRoom" class="wide" aria-label="Комната"><canvas id="g3" role="img" aria-label="Объёмная картинка: комната с аквариумом, компьютером и окном"></canvas>
   <p id="no3" class="note" hidden>Этот браузер не умеет показывать объёмную комнату. Компьютер работает, нажми на кнопку внизу.</p>
-  <button class="out" data-close>Назад</button><div class="dock"><button id="rTank">Аквариум</button><button id="rPc">Компьютер</button><button id="rYard">Окно</button><button id="rLamp">Свет</button></div>
+  <button class="out" data-close>Назад</button><button id="rCab" class="out" hidden>Закрыть шкафчик</button><div class="dock"><button id="rTank">Аквариум</button><button id="rPc">Компьютер</button><button id="rYard">Окно</button><button id="rLamp">Свет</button></div>
 </dialog>
 
 <dialog id="dArt" class="small" aria-label="Картина"><div class="ask"><h2>Картина</h2><img id="artP" alt="Картина в комнате"><button id="artGo" class="go">Загрузить картинку</button><button id="artNo">Вернуть мой рисунок</button><p>Картинка остаётся только на этом устройстве.</p><button data-close>Назад</button><input id="artF" type="file" accept="image/*" hidden aria-label="Файл картинки"></div></dialog>
@@ -345,16 +346,23 @@ textarea{font:inherit;font-size:16px;color:var(--ink);width:100%;border:2px soli
   <p>Привет, CataseqYT! Игроки на этом устройстве:</p>
   <label class="row">Сколько дать: <input id="devN" class="nm" type="number" inputmode="numeric" min="1" max="9999" value="100"></label>
   <label class="row">Сколько уровней: <input id="devL" class="nm" type="number" inputmode="numeric" min="1" max="50" value="1"></label>
+  <label class="row">Какой евент: <select id="devE" class="nm"></select></label>
   <ul id="devs" class="cards"></ul>
   <h3>Друзья по сети</h3><p id="foeP"></p><ul id="foes" class="cards"></ul>
+  <form id="devT" class="note"><h3><label for="devM">Записка всем игрокам</label></h3><textarea id="devM" rows="3" maxlength="200" placeholder="Напиши записку"></textarea><button class="go">Отправить</button><p>Её увидят все на этом устройстве и друг, который сейчас играет с тобой.</p>
+    <div id="devW" hidden><a id="devA" target="_blank" rel="noopener">Записка всем в мире</a><p>Записка скопируется, и откроется GitHub. Сотри там старую, вставь новую и нажми Commit. Нужен вход в GitHub, поэтому делай это вместе с папой. Не пиши имена, адреса и пароли: записку увидят все.</p></div></form>
+  <div class="note"><h3>Обнова</h3><p>Обновит игру у тебя и у друга, который сейчас играет с тобой. Остальные игроки увидят кнопку «Обновить игру» сами, когда выйдет новая версия.</p><button id="devU" class="go">Запустить обнову</button></div>
   <div class="note"><h3>Подарок другу</h3><p>Сделай код и отправь другу. Друг вводит его в магазине, внизу.</p><div class="row"><button id="codeP">Код на жемчужины</button><button id="codeM">Код на ракушки</button></div><div class="row"><b id="devCode" hidden></b><button id="devCopy" class="go" hidden>Скопировать</button></div></div>
 </div></dialog>
+
+<dialog id="dMemo" class="small" aria-label="Записка"><div class="ask"><h2>Записка от создателя</h2><p id="memoT" class="scroll"></p><button data-close class="go">Понятно!</button></div></dialog>
 
 <dialog id="dLoot" aria-label="Что в сундуке"><div id="lBox" aria-live="polite"><img id="lPic" alt=""><h2 id="lT"></h2><small id="lR" class="rare"></small><button id="lUse" class="go"></button><button id="lOk"></button></div></dialog>
 
 <dialog id="dAcc" aria-label="Мои аквариумы"><div class="in">
   <div class="row bar"><h2 tabindex="-1" autofocus>Мои аквариумы</h2><button id="again">Обучение</button></div>
   <p>Выбери аквариум или сделай новый. Всё сохраняется само.</p>
+  <button id="upd" class="go" hidden>Вышла обнова! Обновить игру</button>
   <ul id="accs" class="cards"></ul>
   <div class="note"><h3>Играть на другом устройстве</h3><p>Нажми «Сохранить с паролем» и перешли себе файл. На другом устройстве открой его здесь. Без пароля файл не откроется. Альбом с фото в файл не входит.</p><button id="bFile">Открыть файл аквариума</button><input id="file" type="file" hidden aria-label="Файл аквариума"></div>
   <form id="vers" class="note"><label for="ver"><b>Версия игры</b></label><div class="row"><select id="ver" class="nm"></select><button class="go">Открыть</button></div><p id="verT"></p></form>
@@ -870,7 +878,7 @@ cv.onpointermove=e=>{if(!e.buttons)return;const[x,y]=pos(e);path+=Math.hypot(x-l
   [lx,ly]=[x,y];const f=at(x,y);if(f){if(held)held=f;if(path>22){path=0;pet(f,x,y)}}};
 cv.addEventListener('pointermove',e=>{if(net?.on){const[x,y]=pos(e);net.my=[+(x/W).toFixed(4),+(y/H).toFixed(4)]}});
 cv.onpointerup=cv.onpointercancel=e=>{const f=drag;held=drag=null;if(f?.moved)keep(f.d);else if(f&&e.type==='pointerup')MAGIC[f.d.t]?.(f)}; // нажали и не двигали — вещь колдует
-function loop(n){const real=(n-then)/1000||0,dt=Math.min(.05,real);then=n;if(bg&&!document.querySelector('dialog[open]')){step(dt);paint()}else if(G&&isOpen('dGame')){gameStep(dt);if(G)onStage(G.s,gamePaint)}else if(wp&&isOpen('dWall'))onStage(wp,()=>{step(dt);paint()});else if(isOpen('dYard'))yardLoop(dt);else if(isOpen('dPC'))pcTick?.(Math.min(.2,real));else if(isOpen('dSafe'))pcTick?.(Math.min(.2,real));else if(isOpen('dRoom'))roomLoop(dt,real);requestAnimationFrame(loop)}
+function loop(n){const real=(n-then)/1000||0,dt=Math.min(.05,real);then=n;if(bg&&!document.querySelector('dialog[open]')){step(dt);paint()}else if(G&&isOpen('dGame')){gameStep(dt);if(G)onStage(G.s,gamePaint)}else if(wp&&isOpen('dWall'))onStage(wp,()=>{step(dt);paint()});else if(isOpen('dYard'))yardLoop(dt);else if(isOpen('dPC'))pcTick?.(Math.min(.2,real));else if(isOpen('dSafe'))pcTick?.(Math.min(.2,real));else if(isOpen('dRoom'))roomLoop(dt,real);evtTick(real);requestAnimationFrame(loop)}
 
 /* ---------- Экран рисования ---------- */
 const pad=$('pad'),pc=pad.getContext('2d');let base=render([]),tool='pen',col='#ff7a2f',wid=16,live=null,draft=null,cur;const blank=()=>({ops:[],name:'',kind:'fish'});cur=draft=blank();
@@ -989,7 +997,7 @@ function menu(){
 function openMenu(){shutKeys();snapTank();zen(false);menu();if(!isOpen('dAcc'))openD('dAcc')}
 function enter(id){navigator.storage?.persist?.().catch(()=>{}); // просим браузер не стирать сохранения
   if(banned(acc.list.find(a=>a.id===id)))return toast('Этот аквариум забанен создателем');const w=id===acc.cur?null:switchTo(id);closeD('dAcc');
-  if(!st.born){const n=parseInt(id.slice(0,8),36);st.born=dayOf(new Date(n>17e11&&n<Date.now()?n:Date.now()));local()}setFest();hud();Promise.resolve(w).catch(()=>{}).then(gift);if(goCode)setTimeout(answerCall,0)}
+  if(!st.born){const n=parseInt(id.slice(0,8),36);st.born=dayOf(new Date(n>17e11&&n<Date.now()?n:Date.now()));local()}setFest();hud();if(w)evt=null,$('evBar').hidden=true;evtCheck();memoCheck();Promise.resolve(w).catch(()=>{}).then(gift);if(goCode)setTimeout(answerCall,0)}
 function newTank(){const id=newId();acc.list.push({id,name:'',c:acc.list.length%6});keepAcc();enter(id)}
 function switchTo(id){acc.cur=id;write(AK,acc);st=stateOf(id);fish=[];food=[];hearts=[];held=drag=visitor=null;whirl=0;draft=blank();warm();makeBack();hud();tutor();return sync(st)}
 async function removeAcc(id){acc.list=acc.list.filter(a=>a.id!==id);acc.gone.push(id);keepAcc();try{localStorage.removeItem('my-aquarium-'+id)}catch{}delete states[id];try{localStorage.removeItem(picKey(id))}catch{}photos(id).then(l=>store('readwrite',s=>{l.forEach(p=>s.delete(p.id));s.delete(artKey(id))})).catch(()=>{});
@@ -1190,7 +1198,7 @@ function gameGo(seed){gameReady();G.rnd=dice(seed||R()*1e9);if(G.mode==='duel')G
 const lives=n=>'♥'.repeat(n)+'♡'.repeat(3-n);
 function gameHud(){const[a,b]=G.ps,v=G.vs;$('gScore').textContent=a.score;$('gLife').textContent=lives(a.life);$('gLife').setAttribute('aria-label','Жизни: '+a.life);$('gVs').hidden=!b&&!v;if(b)$('gVs').textContent='Игрок 2: '+b.score+' '+lives(b.life);else if(v)$('gVs').textContent=palName()+': '+v.score+' '+lives(v.life);$('gTime').style.transform=`scaleX(${G.t/PLAY})`}
 function gameEnd(){
-  const[a,b]=G.ps,top=Math.max(a.score,b?.score||0),rec=!b&&a.score>st.best;G.on=0;G.done=1;inc('game');if(G.gold)inc('gold',G.gold);if(!b&&a.life===3&&a.score>=10)inc('clean');
+  const[a,b]=G.ps,top=Math.max(a.score,b?.score||0)*(evt?.i===1?2:1),rec=!b&&a.score>st.best;G.on=0;G.done=1;inc('game');if(G.gold)inc('gold',G.gold);if(!b&&a.life===3&&a.score>=10)inc('clean');
   if(rec)st.best=a.score;if(top)earn(top,W/2,H/2,1);else keepSet();snd('end');
   $('gT').textContent=b?(a.score===b.score?'Ничья!':'Победил игрок '+(a.score>b.score?1:2)+'!'):rec?'Новый рекорд!':a.life?'Время вышло!':'Ой, якоря!';$('gP').textContent='Ты получаешь ракушек: '+top;$('gBest').textContent=b?a.score+' : '+b.score:'Рекорд: '+st.best;$('gGo').textContent='Ещё раз';$('gPanel').hidden=false;
   if(b)inc('duo');if(G.mode==='duel'){tell({k:'gend',s:a.score});duelEnd()}}
@@ -1354,7 +1362,8 @@ function fxBack(){if(G)return;const c=cx;
   if(rainT>0){c.save();c.globalAlpha=Math.min(1,rainT,12-rainT)*.6;const r=Math.min(W*.44,H*.7),b=Math.min(r*.05,15*U);RAIN.forEach((q,i)=>{c.strokeStyle=q;c.lineWidth=b+1;c.beginPath();c.arc(W/2,H*.86,r-i*b,Math.PI,0);c.stroke()});c.restore();for(let i=0;i<9;i++){const a=Math.PI*(1+((i*.37+time*.07)%1)),q=Math.max(0,Math.sin(time*2.6+i*2));c.globalAlpha=q*Math.min(1,rainT);star(c,'#ffffff',W/2+Math.cos(a)*r*.86,H*.86+Math.sin(a)*r*.86,9*U*q+1)}c.globalAlpha=1}
   if(visitor?.rain?.length>2){c.save();c.globalAlpha=.75;bands(c,visitor.rain,6*U);c.restore()}}
 const WEATHER=[['Обычная'],['Дождь'],['Снег'],['Звездопад'],['Туман'],['Гроза'],['Золотой дождь']];
-function fxFront(){if(G)return;const c=cx,w=c0('we'),h=(i,k)=>{const v=Math.sin(i*k+1)*43758.5;return v-Math.floor(v)};
+function fxFront(){if(G)return;const c=cx,w=evt?.i===0?6:c0('we'),h=(i,k)=>{const v=Math.sin(i*k+1)*43758.5;return v-Math.floor(v)};
+  if(evt?.i===2){c.save();c.globalAlpha=.2;box(c,`hsl(${time*24%360},90%,55%)`,0,0,W,H);for(let i=0;i<5;i++){const x=W*(.1+i*.2),a=Math.sin(time*.7+i*1.7)*W*.22;c.globalAlpha=.2;poly(c,RAIN[(i*2)%7],x-8*U,0,x+8*U,0,x+a+60*U,H,x+a-60*U,H)}c.restore()} // дискотека: цвета плывут плавно, без вспышек
   if(slowT>0){c.globalAlpha=Math.min(1,slowT)*.22;box(c,'#6a4ad0',0,0,W,H);c.globalAlpha=1}
   if(w===1||w===5){c.globalAlpha=w===5?.34:.16;box(c,'#12304f',0,0,W,H);c.globalAlpha=.6;c.strokeStyle='#e2f6ff';c.lineCap='round';c.lineWidth=2*U;c.beginPath();for(let i=0;i<60;i++){const p=(h(i,12.9)+time*(.9+h(i,4.1)*.5))%1,x=h(i,78.2)*W,y=p*H*.5-20*U,l=(12+h(i,3.3)*12)*U;c.moveTo(x,y);c.lineTo(x-l*.2,y+l)}c.stroke();c.lineWidth=1.6*U;for(let i=0;i<14;i++){const u=(time*.8+h(i,9.7))%1;c.globalAlpha=(1-u)*.7;c.beginPath();c.ellipse(h(i,5.5)*W,10*U,(4+u*22)*U,(1+u*4)*U,0,0,TAU);c.stroke()}c.globalAlpha=1}
   if(w===5&&!calm.matches){const u=time%9;if(u<1.2){const x=W*(.2+h(Math.floor(time/9),7.7)*.6),l=[x,0];for(let i=1;i<7;i++)l.push(x+(h(i+Math.floor(time/9)*9,3.7)-.5)*90*U,i*H*.075);c.globalAlpha=Math.min(1,(1.2-u)*1.2)*.9;line(c,'#bcd4ff',9*U,...l);line(c,'#ffffff',3.5*U,...l);c.globalAlpha=Math.min(1,u*4,(1.2-u)*1.5)*.16;box(c,'#dfe9ff',0,0,W,H);c.globalAlpha=1}} // молния раз в 9 секунд и мягко, без резких вспышек
@@ -1458,6 +1467,7 @@ function hear(n,s){const sec=Date.now()/1e3|0;if(sec!==n.sec){n.sec=sec;n.cnt=0}
   if(o.k==='part'){if(!(o.c<=60)||typeof o.s!=='string')return;n.buf=o.i?n.buf+o.s:o.s;if(o.i===o.c-1){const b=n.buf;n.buf='';hear(n,b)}return}
   const X=()=>nn(o.x,0,1)*W,Y=()=>nn(o.y,0,1)*H;
   ({hi(){n.name=String(o.n||'Друг').slice(0,16);n.id=pidOk(o.id)?o.id:'n '+n.name;palBar();if(isDev()&&foe()?.ban)return kick();toast(n.name+' теперь играет с тобой!')},
+   adm(){if(isBoss(n)&&Object.hasOwnProperty.call(ADM,o.a))ADM[o.a](o)},
    out(){netOff('Этот игрок закрыл для тебя вход')},
    fish(){if(Array.isArray(o.l))palFish(n,o.l)},
    pos(){if(Array.isArray(o.p))o.p.slice(0,10).forEach((q,i)=>{const f=n.pals[i];if(f&&q){f.tx=nn(q[0],0,1);f.ty=nn(q[1],0,1);if(+q[2])f.dir=Math.sign(q[2])}});if(Array.isArray(o.m))n.cur=[nn(o.m[0],0,1),nn(o.m[1],0,1),Date.now()]},
@@ -1670,7 +1680,7 @@ let W3D=null,room=null,yard=null;
 const goldy=rgb('#e0a52a'),BOOKS=['#c9361f','#2f8fe8','#ffb52e','#3fbf70','#8d3fd0','#e9e2d0','#24304a'].map(rgb);
 // за чем спрятаны секретные кнопки: b — кнопка (x, y, размер, z), h — куда нажимать (x от и до, y от и до, z), d — куда вещь отъезжает, q и n — цвет кнопки
 const CODE_KEYS=['book','tower','pc','art','tank'];
-const HID={art:{q:'#e8202f',n:'Красный',b:[-2.1,2.2,1,-1.99],h:[-2.42,-1.78,1.95,2.45,-1.96],d:[.66,0,0]},book:{q:'#ffc61a',n:'Жёлтый',b:[1.57,1.97,.42,-1.85],h:[1.48,1.64,1.84,2.15,-1.78],d:[.32,0,0]},tower:{q:'#9a3fe0',n:'Фиолетовый',b:[2.54,.32,1,-1.99],h:[2.3,2.76,0,.58,-1.37],d:[-.6,0,0]},tank:{q:'#1f6fe8',n:'Синий',b:[-2.4,1.2,1,-1.99],h:[-2.65,-.95,.75,1.8,-1.45],d:[.9,0,.3]},pc:{q:'#22b24c',n:'Зелёный',b:[1.86,1.2,1,-1.99],h:[1.2,2.9,.55,1.65,-1.45],d:[.4,0,0]}};
+const HID={art:{q:'#e8202f',n:'Красный',b:[-2.1,2.2,1,-1.99],h:[-2.42,-1.78,1.95,2.45,-1.96],d:[.66,0,0]},book:{q:'#ffc61a',n:'Жёлтый',b:[1.57,1.97,.42,-1.85],h:[1.48,1.64,1.84,2.15,-1.78],d:[.32,0,0]},tower:{q:'#9a3fe0',n:'Фиолетовый',b:[2.54,.32,1,-1.99],h:[2.05,3,0,.58,-1.37],d:[-.6,0,0]},tank:{q:'#1f6fe8',n:'Синий',b:[-2.4,1.2,1,-1.99],h:[-2.65,-.95,.75,1.8,-1.45],d:[.9,0,.3]},pc:{q:'#22b24c',n:'Зелёный',b:[1.86,1.2,1,-1.99],h:[1.2,2.9,.55,1.65,-1.45],d:[.4,0,0]}};
 function roomScene(M){ // M.tank, M.view, M.scr, M.art — живые картинки
   const E=sky3(),L=[],day=E.p==='day',eve=E.p==='eve',lamp=M.lamp,w=rgb('#cfe3dd'),w2=rgb('#b9d6ce'),wt=rgb('#f4f4f0'),oak=rgb('#b98552'),dk=rgb('#7a5233'),wall=(x,y,ww,h)=>L.push(cube(x,y,-2.06,ww,h,.12,w,{m:11,c2:w2}));
   const K=M.sec,move=(n,x,y=0,z=0)=>{for(const o of L.slice(n)){if(o.M){o.M[12]+=x;o.M[13]+=y;o.M[14]+=z}else for(const p of['A','B'])o[p]=[o[p][0]+x,o[p][1]+y,o[p][2]+z]}},slide=(n,k)=>move(n,...HID[k].d.map(v=>v*K[k]));let n0;
@@ -1711,10 +1721,10 @@ function roomScene(M){ // M.tank, M.view, M.scr, M.art — живые карти
 function roomCam(asp,mx,my,pan){const wide=asp>1.05,f=wide?.86:1.02,d=wide?Math.max(3.95,2.75/(Math.tan(f/2)*asp)):4.7,x=wide?0:pan;return{eye:[x*.9+mx*.35+(wide?.1:0),1.5+my*.15,-1.7+d],at:[x+mx*.12,wide?1.18:1.3,-1.8],fov:f,asp}}
 function roomHit(c,X,Y){ // куда нажали: луч из камеры до стены
   const z=N3(A3(c.at,c.eye,-1)),r=N3(X3(z,[0,1,0])),u=X3(r,z),t=Math.tan(c.fov/2),d=A3(A3(z,r,X*t*c.asp),u,Y*t),at=q=>A3(c.eye,d,(q-c.eye[2])/d[2]);let p;
-  p=at(-.72);if(Math.hypot(p[0]+.95,p[1]-.11)<.14)return'ball';p=at(-.45);if(Math.abs(p[0]-1.77+.55*secK.tower)<.2&&p[1]>.5&&p[1]<1.08)return'chair';
-  for(const k in HID)if(secK[k]>.5){const[x,y,q,z]=HID[k].b;p=at(z+.06*q);if(Math.hypot(p[0]-x,p[1]-y)<Math.max(.075,.17*q))return'b-'+k}
+  p=at(-.72);if(Math.hypot(p[0]+.95,p[1]-.11)<.14)return'ball';{const h=HID.tower.h,a=HID.tower.d[0]*secK.tower;p=at(h[4]);if(secret.tower!==1&&p[0]>h[0]+a&&p[0]<h[1]+a&&p[1]>h[2]&&p[1]<.5)return'tower'}p=at(-.45);if(Math.abs(p[0]-1.77+.55*secK.tower)<.2&&p[1]>.5&&p[1]<1.08)return'chair';
+  for(const k in HID)if(secK[k]>.5){const[x,y,q,z]=HID[k].b;p=at(z+.06*q);if(Math.hypot(p[0]-x,p[1]-y)<Math.max(.1,.24*q))return'b-'+k}
   for(const k in HID){const h=HID[k].h,[a,b,z]=HID[k].d.map(v=>v*secK[k]);p=at(h[4]+z);if(p[0]>h[0]+a&&p[0]<h[1]+a&&p[1]>h[2]+b&&p[1]<h[3]+b)return k}
-  {const a=.9*secK.tank,z=.3*secK.tank;p=at(-1.35+z);if(p[0]>-2.62+a&&p[0]<-.94+a&&p[1]>0&&p[1]<.76)return cabK<.5?'cab':p[0]<-1.78+a?'safe1':'safe2'}
+  {const a=.9*secK.tank,z=.3*secK.tank;p=at(-1.35+z);if(p[0]>-2.62+a&&p[0]<-.94+a&&p[1]>0&&p[1]<.76)return cabK<.5?'cab':p[0]<-1.78+a?'safe1':'safe2';if(cabK>.5&&p[0]>-3.02+a&&p[0]<-.53+a&&p[1]>-.1&&p[1]<.76)return'cab'} // по бокам — открытые дверцы
   p=at(-2);if(p[0]>-.95&&p[0]<1.35&&p[1]>.9&&p[1]<2.4)return'yard';p=at(.1);return Math.abs(p[0]-.2)<.35&&p[1]>2.05?'lamp':''}
 
 /* ---------- Картина в комнате и пять секретных кнопок: одно нажатие — как обычно, два нажатия, потом зажать и потереть — вещь отъедет ---------- */
@@ -1733,9 +1743,12 @@ async function artSet(im){const w=im.naturalWidth||im.width,h=im.naturalHeight||
 $('artGo').onclick=()=>$('artF').click();
 $('artF').onchange=()=>{const f=$('artF').files[0];$('artF').value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image(),end=()=>URL.revokeObjectURL(u);im.onload=()=>{artSet(im);end()};im.onerror=()=>{toast('Эта картинка не открылась. Возьми JPG или PNG');end()};im.src=u};
 $('artNo').onclick=async()=>{wallArt.im=null;artShow();try{await store('readwrite',s=>s.delete(artKey()))}catch{}toast('Снова висит твой рисунок')};
-function secTap(k){if(k!==tapK)taps=0;tapK=k;taps++;clearTimeout(tapT);if(secret[k]){taps=0;return roomDo[k]?.()}tapT=setTimeout(()=>{const one=taps===1;taps=0;if(one&&isOpen('dRoom'))roomDo[k]?.()},taps===1?550:1600)}
-function rubbing(x,y){const n=performance.now(),d=Math.hypot(x-rub.x,y-rub.y);rub.x=x;rub.y=y;rub.n+=d;if((rub.s+=d)>70){rub.s=0;snd('touch')}if(rub.n>170&&n-rub.t>500){secret[tapK]=1;rub=null;taps=0;snd('win');toast('Ого! Секретная кнопка!')}}
-// ponytail: когда нажаты все пять, пока только поздравление. Что будет дальше, придумает CataseqYT
+// первое нажатие ждёт 0,9 с: вдруг будет второе. Начал второе — вещь уже не откроется, а палец может промахнуться на 90 точек
+let tap0=null,rubN=0,shownAt=0;const calmTap=(ms,f)=>{clearTimeout(tapT);tapT=setTimeout(()=>{taps=rubN=0;tap0=null;f?.()},ms)};
+const nearTap=e=>tap0&&Math.hypot(e.clientX-tap0[0],e.clientY-tap0[1])<90;
+function secTap(k,e){if(performance.now()-shownAt<1500)return; // кнопка только что нашлась, а палец ещё стучит
+  if(k!==tapK||!taps)taps=rubN=0;if(!taps)tap0=[e.clientX,e.clientY];tapK=k;taps++;if(!secret[k])secK[k]=Math.max(secK[k],.07);calmTap(taps===1&&roomDo[k]?900:5000,taps===1?()=>{if(isOpen('dRoom'))roomDo[k]?.()}:0)}
+function rubbing(x,y){const n=performance.now(),d=Math.hypot(x-rub.x,y-rub.y);rub.x=x;rub.y=y;rubN+=d;secK[tapK]=Math.max(secK[tapK],Math.min(.4,rubN/300));if((rub.s+=d)>50){rub.s=0;snd('touch')}if(rubN>120&&n-rub.t>350){secret[tapK]=1;rub=tap0=null;taps=rubN=0;shownAt=n;snd('win');toast('Ого! Секретная кнопка!')}}
 function secretGo(k){pressK[k]=1;snd('bounce');if(level()<15)return toast('Надо уровень 15. Сейчас у тебя '+level());if(!found(k)){st.cnt['sb-'+k]=1;keepSet()}
   const n=Object.keys(HID).filter(k=>!found(k)).length;if(n)toast('Найди ещё '+many(n,'секретную кнопку','секретные кнопки','секретных кнопок'));else{snd('win');toast('Ура! Все 5 секретных кнопок найдены! Они разного цвета… И что-то щёлкнуло в шкафчике')}}
 
@@ -1749,18 +1762,18 @@ function fit3(dt){slow3+=(dt-slow3)*.04;if(slow3>.03&&q3>.45){q3*=.8;slow3=.016}
 function roomFill(){const g=gl3();$('no3').hidden=!!g;if(!g)return;const c=mk(900,504);if(wallArt.id!==st.id)wallArt.im=null;
   if(room)for(const k of['tank','scr','art'])g.g.deleteTexture(room[k]);room={n:0,c,s:stageFor(c,900,504),view:room?.view||g.target(640,512),tank:g.upload(null,c),scr:g.upload(null,deskPic()),art:g.upload(null,artDraw())};artLoad()}
 function yardOf(m){return yards[m]??=newYard(m)}
-function roomOpen(){secret={};secK=zero();pressK=zero();taps=0;cabinet=cabK=hop=spin=disco=0;openD('dRoom');pan=pan1=0;$('dRoom').prepend(g3);inc('room');yard=yard||yardOf(R()<.5?'foot':'hoop');roomFill();if(W3D&&innerWidth<innerHeight&&c0('room')<4)toast('Потяни комнату пальцем в сторону')}
+function roomOpen(){secret={};secK=zero();pressK=zero();taps=rubN=0;clearTimeout(tapT);$('rCab').hidden=true;cabinet=cabK=hop=spin=disco=0;openD('dRoom');pan=pan1=0;$('dRoom').prepend(g3);inc('room');yard=yard||yardOf(R()<.5?'foot':'hoop');roomFill();if(W3D&&innerWidth<innerHeight&&c0('room')<4)toast('Потяни комнату пальцем в сторону')}
 let lampOn=null;
 function roomLoop(dt,real){const g=W3D;if(!g||!room)return;cabK+=(cabinet-cabK)*Math.min(1,real*4);hop=Math.max(0,hop-real*2.2);spin=Math.max(0,spin-real);disco=Math.max(0,disco-real);if(g3.parentNode!==$('dRoom'))$('dRoom').prepend(g3);const asp=fit3(dt),e=Math.min(1,dt*4),odd=room.n++%2,t=performance.now()/1e3;for(const i of[0,1])sway[i]+=(aim[i]-sway[i])*e;pan+=(pan1-pan)*Math.min(1,dt*6);for(const k in HID){secK[k]+=((secret[k]||0)-secK[k])*Math.min(1,real*4);pressK[k]=Math.max(0,pressK[k]-dt*3)}
   onStage(room.s,()=>{step(dt);if(odd)paint()});yardStep(yard,dt);if(odd)g.upload(room.tank,room.c);else{const s=yardScene(yard);g.draw(s.L,yardCam(yard,1.25),s.env,room.view)}
   const s=roomScene({tank:room.tank,view:room.view.t,scr:room.scr,art:room.art,lamp:lampOn??sky3().p!=='day',cups:st.med.length,cab:cabK,open1:c0('code'),open2:c0('dial'),hop,spin,disco,gold:goldBall,frame:c0('pz-8'),sec:secK,press:pressK,got:Object.fromEntries(Object.keys(HID).map(k=>[k,found(k)])),shut:!opened('yard'),ny:fest==='ny',t});g.draw(s.L,room.cam=roomCam(asp,...sway,pan),s.env)}
 const roomDo={tank:()=>closeD('dRoom'),pc:()=>pcOpen(),yard:()=>yardOpen(),art(){artShow();openD('dArt')},lamp(){lampOn=!(lampOn??sky3().p!=='day');snd('tap');if(fewTaps('lamp',5)){disco=14;snd('cheer');toast('Дискотека!')}}};
 const hitR=e=>{const r=g3.getBoundingClientRect();return isOpen('dRoom')&&!isOpen('dYard')&&room?.cam?roomHit(room.cam,(e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2):''};
-g3.onpointerdown=e=>{grab3=[e.clientX,e.clientY,pan1,0];if(taps===2&&hitR(e)===tapK){grab3=null;clearTimeout(tapT);rub={n:0,s:0,x:e.clientX,y:e.clientY,t:performance.now()}}};g3.onpointercancel=()=>{grab3=rub=null;taps=0};
+g3.onpointerdown=e=>{clearTimeout(tapT);if(taps&&!nearTap(e))taps=rubN=0;grab3=[e.clientX,e.clientY,pan1,0];if(taps>1){grab3=null;rub={s:0,x:e.clientX,y:e.clientY,t:performance.now()}}};g3.onpointercancel=()=>{grab3=rub=null;taps=rubN=0};
 g3.onpointermove=e=>{const r=g3.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=1-(e.clientY-r.top)/r.height*2;if(e.pointerType==='mouse'&&!calm.matches)aim=[x,y];
-  if(rub){if(e.buttons)rubbing(e.clientX,e.clientY)}else if(grab3&&e.buttons){const d=e.clientX-grab3[0];if(Math.abs(d)>8)grab3[3]=1;pan1=clamp(grab3[2]-d/r.width*2.2,-1.85,1.95)}else if(isOpen('dRoom')&&room?.cam)g3.style.cursor=roomHit(room.cam,x,y)?'pointer':''};
-g3.onpointerup=e=>{const g=grab3;grab3=null;if(rub){rub=null;taps=0;return}if(!g||g[3])return;const k=hitR(e);if(HID[k])secTap(k);else if(k.startsWith('b-'))secretGo(k.slice(2));else roomDo[k]?.()};
-for(const[b,k]of[['rTank','tank'],['rPc','pc'],['rYard','yard'],['rLamp','lamp']])$(b).onclick=()=>roomDo[k]();$('bRoom').onclick=roomOpen;
+  if(rub){if(e.buttons)rubbing(e.clientX,e.clientY)}else if(grab3&&e.buttons){const d=e.clientX-grab3[0];if(!taps&&Math.abs(d)>14)grab3[3]=1;if(grab3[3])pan1=clamp(grab3[2]-d/r.width*2.2,-1.85,1.95)}else if(isOpen('dRoom')&&room?.cam)g3.style.cursor=roomHit(room.cam,x,y)?'pointer':''};
+g3.onpointerup=e=>{const g=grab3;grab3=null;if(rub){rub=null;return calmTap(5000)}if(!g||g[3])return;const k=taps?tapK:hitR(e);if(HID[k])secTap(k,e);else if(k.startsWith('b-'))secretGo(k.slice(2));else roomDo[k]?.()};
+for(const[b,k]of[['rTank','tank'],['rPc','pc'],['rYard','yard'],['rLamp','lamp'],['rCab','cab']])$(b).onclick=()=>roomDo[k]();$('bRoom').onclick=roomOpen;
 function yardOpen(){if(shut('yard'))return;if(!gl3())return toast('Этот браузер не умеет показывать улицу');openD('dYard');$('dYard').prepend(g3);g3.style.cursor='';yardMode(yard.mode)}
 function yardMode(m){yard=yardOf(m);$('yFoot').setAttribute('aria-pressed',m==='foot');$('yHoop').setAttribute('aria-pressed',m==='hoop')}
 let watched=0,shown='';
@@ -1899,7 +1912,7 @@ function dialView(P){ // диск крутится, метка должна бы
 $('dSafe').addEventListener('keydown',e=>{if(e.code==='Space'&&hitDial&&!c0('dial')&&e.target.closest('[data-close]')===null){e.preventDefault();if(!e.repeat)hitDial()}});
 $('dSafe').addEventListener('close',()=>{if(!isOpen('dSafe'))pcTick=hitDial=null}); // событие приходит с опозданием: сейф могли уже открыть снова
 // секретки из тайной инструкции: мяч, люстра, стул, якорь (рыбка «Космос» — в drawOne)
-Object.assign(roomDo,{cab(){if(!allFound()){snd('hit');return toast('Шкафчик заперт. Его откроют 5 секретных кнопок')}cabinet=1;snd('shake');toast('В шкафчике два сейфа! Выбери один')},safe1:()=>safeOpen(0),safe2:()=>safeOpen(1),
+Object.assign(roomDo,{cab(){if(!allFound()){snd('hit');return toast('Шкафчик заперт. Его откроют 5 секретных кнопок')}cabinet=cabinet?0:1;$('rCab').hidden=!cabinet;snd('shake');toast(cabinet?'В шкафчике два сейфа! Выбери один':'Шкафчик закрыт')},safe1:()=>safeOpen(0),safe2:()=>safeOpen(1),
  ball(){hop=1;snd('bounce');if(fewTaps('ball',7)){goldBall^=1;snd('win');toast(goldBall?'Мяч стал золотым!':'Мяч снова обычный')}},
  chair(){snd('touch');if(fewTaps('chair',5)){spin=3;snd('whirl');toast('Стул кружится!')}}});
 $('bCoin').parentNode.querySelector('h1').addEventListener('click',e=>{if(e.clientX-e.currentTarget.getBoundingClientRect().left<46&&fewTaps('anchor',10))MAGIC.horn()});
@@ -2019,17 +2032,20 @@ const isDev=()=>acc.list.some(a=>isBoss(a)),isBoss=a=>a.name.trim().toLowerCase(
 const FK='my-aquarium-foes',foes=arr(read(FK).l).filter(f=>f&&typeof f.id==='string').map(f=>({id:f.id.slice(0,24),n:String(f.n||'Друг').slice(0,16),ban:f.ban?1:0,mute:f.mute?1:0})),foe=()=>net?.on&&foes.find(f=>f.id===net.id);
 const pidOk=v=>typeof v==='string'&&/^[a-z0-9]{8,20}$/.test(v),myPid=()=>{const v=read(FK).me,me=pidOk(v)?v:Array.from({length:14},()=>Math.floor(R()*36).toString(36)).join('');write(FK,{me,l:foes});return me};
 function kick(){const n=net;if(!n)return;n.out=1;tell({k:'out'});setTimeout(()=>{if(net===n)netOff(palName()+': бан. Связь закрыта');if(isOpen('dDev'))dev()},300)} // ждём, чтобы друг успел получить ответ
-function giveLv(s,n){const l=level(s),d=needXp(Math.min(l+n,999))-needXp(l);if(d<=0)return;for(const k of['xp','xg'])s.cnt[k]=(s.cnt[k]||0)+d;s.su=1;local(s);later('settings',900,s);hud()} // xg прибавляется к опыту, поэтому дальше уровень растёт от игры как обычно
-function give(s,n,sh){s[sh?'sh':'coins']+=n;s.su=1;local(s);later('settings',900,s);hud()}
+function giveLv(s,n){const l=level(s),d=needXp(Math.min(l+n,999))-needXp(l);if(d<=0)return;for(const k of['xp','xg'])s.cnt[k]=(s.cnt[k]||0)+d;saveSt(s)} // xg прибавляется к опыту, поэтому дальше уровень растёт от игры как обычно
+const saveSt=s=>{s.su=1;local(s);later('settings',900,s);hud()};
+function give(s,n,sh){s[sh?'sh':'coins']+=n;saveSt(s)}
 const giftN=()=>{const n=clamp(Math.round(+$('devN').value)||0,1,9999);$('devN').value=n;return n},say=(n,sh)=>sh?many(n,'ракушка','ракушки','ракушек'):many(n,'жемчужина','жемчужины','жемчужин');
 function dev(){
   const g=$('devs');g.textContent='';
   acc.list.forEach((a,i)=>{const s=stateOf(a.id),li=document.createElement('li'),t=document.createElement('b'),o=document.createElement('small');t.textContent=title(a,i)+(isBoss(a)?' (создатель)':'');o.textContent='Уровень '+level(s)+'. '+(banned(a)?'Бан. ':'')+(muted(a)?'Мут. ':'')+say(s.coins)+', '+say(s.sh,1);li.append(t,o);
     for(const sh of[0,1])li.append(btn(sh?'Дать ракушки':'Дать жемчужины',()=>{const n=giftN();give(s,n,sh);dev();toast(title(a,i)+': +'+say(n,sh));snd('coin')}));
     li.append(btn('Дать уровни',()=>{const n=clamp(Math.round(+$('devL').value)||0,1,50);$('devL').value=n;giveLv(s,n);dev();toast(title(a,i)+': теперь уровень '+level(s));snd('coin')}));
+    li.append(btn('Открыть сейфы',()=>{openSafes(s);toast(title(a,i)+': шкафчик и оба сейфа открыты');snd('win')}),btn('Запустить евент',()=>{s.cnt.evG=(Math.floor((s.cnt.evG||0)/10)+1)*10+ +$('devE').value;saveSt(s);if(s===st){closeD('dDev');evtCheck()}else toast(title(a,i)+': евент начнётся при входе')}));
     if(!isBoss(a)){const m=btn(a.mute?'Размутить':'Замутить',()=>{a.mute=a.mute?0:1;keepAcc();dev()},'mute');m.setAttribute('aria-pressed',!!a.mute);li.append(m);const b=btn(a.ban?'Разбанить':'Забанить',()=>{a.ban=a.ban?0:1;keepAcc();dev();if(a.ban&&a.id===acc.cur){closeD('dDev');openMenu()}},'ban');b.setAttribute('aria-pressed',!!a.ban);li.append(b)}g.append(li)});
   const F=$('foes'),now=net?.on&&!net.out&&net.id?foe()||{id:net.id,n:palName(),ban:0,mute:0}:0,l=[...new Set([now,...foes.filter(f=>f.ban||f.mute)])].filter(Boolean);F.textContent='';$('foeP').textContent=l.length?'Бан закрывает связь с другом. Мут убирает его фразы и пианино.':'Сейчас никого нет. Когда друг подключится, он появится здесь.';
   for(const f of l){const li=document.createElement('li'),t=document.createElement('b'),o=document.createElement('small'),set=k=>{f[k]=f[k]?0:1;if(!foes.includes(f))foes.push(f);myPid();if(k==='ban'&&f.ban&&f===now)kick();dev()};t.textContent=f.n;o.textContent=(f===now?'Играет с тобой. ':'')+(f.ban?'Бан. ':'')+(f.mute?'Мут.':'');li.append(t,o);
+    if(f===now)li.append(btn('Открыть сейфы',()=>{tell({k:'adm',a:'safe'});toast(f.n+': сейфы открыты')}),btn('Запустить евент',()=>{tell({k:'adm',a:'evt',i:+$('devE').value});toast(f.n+': евент запущен')}));
     for(const[k,on,off]of[['mute','Замутить','Размутить'],['ban','Забанить','Разбанить']]){const b=btn(f[k]?off:on,()=>set(k),k);b.setAttribute('aria-pressed',!!f[k]);li.append(b)}F.append(li)}
 }
 const ABC='23456789ABCEHKMPTX',tail=s=>{let h=2166136261;for(const c of'рыбка'+s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;let o='';for(let i=0;i<4;i++){o+=ABC[h%18];h=Math.floor(h/18)}return o};
@@ -2044,6 +2060,28 @@ $('gift').onsubmit=e=>{e.preventDefault();takeCode($('code').value)};
 for(const sh of[0,1])$(sh?'codeM':'codeP').onclick=()=>{const n=giftN();$('devCode').textContent=makeCode(n,sh);$('devCode').hidden=$('devCopy').hidden=false};
 $('devCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('devCode').textContent);toast('Код скопирован')}catch{toast('Выдели код и скопируй')}};
 $('bDev').onclick=()=>{dev();openD('dDev')};
+
+/* ---------- Евенты, записки, обнова: запускает создатель из панели ---------- */
+// ponytail: другу по сети верим по имени CataseqYT. Имя можно подделать, поэтому команды безвредные. Настоящая защита потребует сервер
+const EVS=['Золотой дождь','Двойные ракушки','Дискотека','Парад гостей','Салют чудес'],NK='my-aquarium-note';let evt=null,world='',updOk=0;
+EVS.forEach((n,i)=>$('devE').append(new Option(n,i)));
+function openSafes(s){for(const k of CODE)s.cnt['sb-'+k]=1;s.cnt.code=s.cnt.dial=1;saveSt(s)}
+function evtGo(i){evt={i,t:180,n:1};snd('win');toast('Евент: '+EVS[i]+'!'+(i===1?' Три минуты за мини-игру дают вдвое больше ракушек':''))}
+function evtCheck(){const g=c0('evG');if(g>c0('evD')){st.cnt.evD=g;keepSet();if(EVS[g%10])evtGo(g%10)}} // десятки — номер запуска, единицы — какой евент
+function evtTick(dt){if(!evt)return;evt.t-=dt;const e=evt,s=Math.ceil(e.t),b=$('evBar');if(s!==e.s){e.s=s;b.hidden=s<=0;b.textContent=EVS[e.i]+' '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}if(s<=0){evt=null;return}
+  if(e.i===2)disco=Math.max(disco,.5);if(e.i>2&&!document.querySelector('dialog[open]')&&(e.n-=dt)<0){e.n=e.i===3?14:9;if(e.i===4)MAGIC[['cannon','bow7','grow','cannon'][Math.floor(R()*4)]]({x:W*(.2+R()*.5),y:H*.8});else if(!visitor)MAGIC.horn()}}
+function memo(t){t=String(t||'').trim().slice(0,200);if(!t)return;if(G?.on||isOpen('dDraw')||isOpen('dAcc')||isOpen('dMemo'))return setTimeout(memo,1500,t);$('memoT').textContent=t;openD('dMemo');snd('buy')}
+function memoCheck(){const q=read(NK);if(q.t&&q.id>c0('nt')&&q.id>Date.now()-7*864e5){st.cnt.nt=q.id;keepSet();memo(q.t)}if(world&&world!==q.w){write(NK,{...q,w:world});memo(world)}}
+$('devT').onsubmit=e=>{e.preventDefault();const t=$('devM').value.trim(),id=Date.now();if(!t)return toast('Сначала напиши записку');write(NK,{...read(NK),id,t});st.cnt.nt=id;keepSet();tell({k:'adm',a:'memo',t});$('devM').value='';toast('Записка отправлена!');snd('win')};
+const site=/^([\w-]+)\.github\.io$/.exec(location.hostname);if(own&&site){$('devW').hidden=false;$('devA').href='https://github.com/'+site[1]+'/'+location.pathname.split('/')[1]+'/edit/main/news.txt'}
+$('devA').onclick=()=>{navigator.clipboard?.writeText($('devM').value.trim()).catch(()=>{})};
+async function updGo(){try{await fetch(location.pathname,{cache:'reload'})}catch{}location.reload()} // сначала свежая страница в память браузера, потом перезагрузка
+function updSoon(){if(G?.on||isOpen('dDraw'))return setTimeout(updSoon,2000);toast('Создатель запускает обнову!');setTimeout(updGo,1500)}
+$('upd').onclick=updGo;$('devU').onclick=()=>{tell({k:'adm',a:'upd'});toast('Обновляем игру…');setTimeout(updGo,600)};
+const ADM={safe(){openSafes(st);toast('Создатель открывает тебе сейфы! Загляни в шкафчик в комнате')},evt(o){if(EVS[o.i])evtGo(o.i)},memo(o){memo(o.t)},upd:updSoon};
+async function newsLook(){if(!own||!/^http/.test(location.protocol))return; // записка всем в мире лежит в news.txt, новую версию видно по дате страницы
+  try{const q=await fetch('news.txt',{cache:'no-store'});if(q.ok){world=(await q.text()).trim().slice(0,200);if(!isOpen('dAcc'))memoCheck()}}catch{}
+  try{const q=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),d=Date.parse(q.headers.get('last-modified'));if(q.ok&&!updOk&&d>Date.parse(document.lastModified)+2e3){updOk=1;$('upd').hidden=false;if(!isOpen('dAcc'))toast('Вышла обнова! Открой меню и нажми «Обновить игру»')}}catch{}}
 
 /* ---------- Аквариум в файле под паролем: перенос на другое устройство и запасная копия ---------- */
 // ponytail: файл носит сам игрок, сервера нет; вход по сети потребует сервер. Забытый пароль восстановить нельзя: ключ получается только из него
@@ -2081,7 +2119,7 @@ $('ver').onchange=verText;verText();$('vers').onsubmit=e=>{e.preventDefault();lo
 if(!$('dDraw').showModal)document.documentElement.classList.add('old');
 setFest();hud();tutor();showMute();requestAnimationFrame(loop);
 // первым открывается меню, подарок дня ждёт входа в аквариум
-openMenu();called();setTimeout(paintSea,30);connect().then(()=>{if(isOpen('dAcc'))menu()}).catch(()=>{});
+openMenu();called();newsLook();setInterval(newsLook,3e5);setTimeout(paintSea,30);connect().then(()=>{if(isOpen('dAcc'))menu()}).catch(()=>{});
 const hot=window.claude?.hot,start=d=>{if(d?.draw){const c=d.draw;if(!c.id)draft=c;openDraw(c)}};
 hot?.snapshot?.(()=>({draw:isOpen('dDraw')||draft.ops.length?JSON.parse(JSON.stringify(isOpen('dDraw')?cur:draft)):null}));
 hot?.ready?hot.ready(start):start(hot?.data);
