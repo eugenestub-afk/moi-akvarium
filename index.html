@@ -159,7 +159,7 @@ h2:focus{outline:0;box-shadow:none}
 #bCase{position:absolute;top:84px;right:14px;display:flex;align-items:center;gap:6px;font-weight:700;box-shadow:0 4px #6b3f22;border:3px solid #c98a52;background:#fff4dc}
 .zen #bCase,.zen #bDev,.zen #bRoom,.zen #bPal,.zen #palBar{display:none}
 #bDev{position:absolute;top:142px;left:14px;padding:6px 9px;box-shadow:0 4px #6b3f22;border:3px solid #c98a52;background:var(--sun)}
-.note button:not(.go){background:#c5e7ea}#devN{width:110px}#code{flex:1;min-width:0;width:auto}#devCode{font-size:20px;letter-spacing:1px;user-select:all;-webkit-user-select:all}#gift .row{flex-wrap:nowrap}
+.note button:not(.go){background:#c5e7ea}#devN,#devL{width:110px}#code{flex:1;min-width:0;width:auto}#devCode{font-size:20px;letter-spacing:1px;user-select:all;-webkit-user-select:all}#gift .row{flex-wrap:nowrap}
 #trunks{grid-template-columns:repeat(2,minmax(0,1fr))}#trunks li:last-child{grid-column:1/-1}@media(min-width:620px){#trunks{grid-template-columns:repeat(3,minmax(0,1fr))}#trunks li:last-child{grid-column:auto}}
 #trunks img,#meds img{border:0;background:none;box-shadow:none;outline:0;border-radius:0;width:130px;height:130px}
 .cards small{font-size:14px;line-height:1.3}
@@ -196,7 +196,7 @@ h2:focus{outline:0;box-shadow:none}
 .slots{display:flex;gap:10px}.slots i{width:46px;height:46px;border-radius:50%;border:4px solid #1d2331;background:#d9dde6}.slots.no{animation:nono .5s}@keyframes nono{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
 #safe .keys{justify-content:center}#safe .keys button{display:grid;justify-items:center;gap:6px;min-width:88px}.keys button::before{content:"";width:40px;height:40px;border-radius:50%;background:var(--q);box-shadow:inset 0 -5px 0 #0003,0 2px 4px #0005}
 .prizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;width:100%}#safe .prizes button{min-height:136px;display:grid;gap:4px;align-content:center;justify-items:center;padding:8px;background:#2f3a52;color:#ffd34d;font-size:16px}.prizes button>b{font-size:46px;line-height:1}.prizes img{width:92px;height:80px;object-fit:contain}.prizes small{font-size:14px;line-height:1.2}#safe .prizes .up{background:#fff0c0;color:var(--ink)}
-.scroll{background:#f3dfae;border:3px solid #a8743a;border-radius:8px;padding:16px 20px;text-align:left;max-width:560px}.scroll h3{margin:0 0 8px;text-align:center}.scroll ol{margin:0 0 10px;padding-left:24px;display:grid;gap:9px}
+.scroll{background:#f3dfae;border:3px solid #a8743a;border-radius:8px;padding:16px 20px;text-align:left;max-width:560px}.scroll h3{margin:0 0 8px;text-align:center}.scroll li{white-space:pre-line}.scroll ol{margin:0 0 10px;padding-left:24px;display:grid;gap:9px}
 @media(prefers-reduced-motion:reduce){.slots.no{animation:none}}
 #artP{width:100%;border-radius:8px;border:8px solid #7a5233}
 #remote .row button{flex:1;padding:8px 6px}#remote button[aria-pressed=true]{background:#c9361f}
@@ -344,7 +344,9 @@ textarea{font:inherit;font-size:16px;color:var(--ink);width:100%;border:2px soli
   <div class="row bar"><h2>Панель создателя</h2><button data-close>Назад</button></div>
   <p>Привет, CataseqYT! Игроки на этом устройстве:</p>
   <label class="row">Сколько дать: <input id="devN" class="nm" type="number" inputmode="numeric" min="1" max="9999" value="100"></label>
+  <label class="row">Сколько уровней: <input id="devL" class="nm" type="number" inputmode="numeric" min="1" max="50" value="1"></label>
   <ul id="devs" class="cards"></ul>
+  <h3>Друзья по сети</h3><p id="foeP"></p><ul id="foes" class="cards"></ul>
   <div class="note"><h3>Подарок другу</h3><p>Сделай код и отправь другу. Друг вводит его в магазине, внизу.</p><div class="row"><button id="codeP">Код на жемчужины</button><button id="codeM">Код на ракушки</button></div><div class="row"><b id="devCode" hidden></b><button id="devCopy" class="go" hidden>Скопировать</button></div></div>
 </div></dialog>
 
@@ -728,7 +730,7 @@ const nums=o=>{try{if(typeof o==='string')o=JSON.parse(o)}catch{o=0}return Objec
 function loadSt(id){const j=read('my-aquarium-'+id);return{id,fish:arr(j.fish).map(clean).filter(Boolean),gone:arr(j.gone).map(String),scene:clamp(+j.scene||0,0,NS-1)|0,
   coins:Math.max(0,+j.coins||0),cb:+j.cb||0,own:arr(j.own).map(String),day:String(j.day||''),tut:+j.tut||0,best:+j.best||0,sh:Math.max(0,+j.sh||0),shb:+j.shb||0,cnt:nums(j.cnt),med:arr(j.med).map(String),song:tuneOf(j.song),hol:String(j.hol||''),born:/^\d{4}-\d\d-\d\d$/.test(j.born)?j.born:'',su:j.su?1:0,sc:j.sc?1:0}}
 /* Аккаунты: у каждого игрока свой аквариум. ponytail: без паролей, это профили на одном устройстве; вход по паролю потребует сервера */
-const AK='my-aquarium-accounts',cleanAcc=l=>arr(l).filter(a=>a&&/^[a-z0-9]{1,24}$/i.test(a.id)).map(a=>({id:String(a.id),name:String(a.name||'').slice(0,16),c:(+a.c||0)%6,ban:a.ban?1:0}));
+const AK='my-aquarium-accounts',cleanAcc=l=>arr(l).filter(a=>a&&/^[a-z0-9]{1,24}$/i.test(a.id)).map(a=>({id:String(a.id),name:String(a.name||'').slice(0,16),c:(+a.c||0)%6,ban:a.ban?1:0,mute:a.mute?1:0}));
 const acc=(j=>({cur:String(j.cur||'1'),list:cleanAcc(j.list),gone:arr(j.gone).map(String),u:j.u?1:0}))(read(AK));
 if(!acc.list.length)acc.list=[{id:'1',name:'',c:0}];
 if(!acc.list.some(a=>a.id===acc.cur))acc.cur=acc.list[0].id;
@@ -1367,7 +1369,7 @@ let tune=[],lastN=0,tuneT=[];
 KEYC.forEach(([a,b],i)=>{const e=document.createElement('button'),im=new Image();im.src=picture(c=>shell(c,0,-36,34,a,b),62,68);im.alt='';e.append(im,KEYN[i]);e.dataset.n=i;e.onpointerdown=()=>hitKey(i);e.onclick=q=>{if(!q.detail)hitKey(i)};$('kRow').append(e)});
 function sound(i){hitAt[i]=performance.now();note(i);const b=$('kRow').children[i];b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');
   fish.filter(swims).forEach((f,j)=>{f.joy=Math.max(f.joy,.7);if(!calm.matches)f.vy+=((i+j)%2?-1:1)*95*U})}
-function hitKey(i){stopTune();const n=performance.now();if(n-lastN>4000||tune.length>199)tune=[];tune.push([i,tune.length?Math.round(n-lastN):0]);lastN=n;st.song=tune;inc('note');tell({k:'note',i});sound(i)} // пауза больше 4 секунд начинает новую песню
+function hitKey(i){stopTune();const n=performance.now();if(n-lastN>4000||tune.length>199)tune=[];tune.push([i,tune.length?Math.round(n-lastN):0]);lastN=n;st.song=tune;inc('note');if(!muted(me()))tell({k:'note',i});sound(i)} // пауза больше 4 секунд начинает новую песню
 function stopTune(){tuneT.forEach(clearTimeout);tuneT=[]}
 function playTune(l){stopTune();lastN=0;let at=200;tuneT=l.map(([i,d])=>setTimeout(()=>sound(i),at+=d))}
 function openKeys(){$('keys').hidden=false;document.body.classList.add('piano');vol()}
@@ -1434,7 +1436,7 @@ async function join(v){const o=unpack(v);if(!o)return toast('Это не код 
 async function finish(){const o=unpack($('nIn').value),n=net;if(!n)return netView('home');if(!o)return toast('Это не ответ друга. Скопируй его целиком');if(o.t!=='A')return toast('Это твоё приглашение. Нужен ответ друга');
   try{await n.pc.setRemoteDescription({type:'answer',sdp:o.sdp})}catch{return toast('Этот ответ не подходит. Позови друга заново')}
   netView('wait');n.late=setTimeout(()=>{if(net===n&&!n.on){netOff();netView('home');toast('Не соединилось. Попробуйте ещё раз или из одного Wi-Fi')}},25000)}
-function netOn(n){if(net!==n||n.on)return;n.on=1;clearInterval(n.knock);clearTimeout(n.late);if(isOpen('dNet'))closeD('dNet');$('palN').textContent='';palBar();tell({k:'hi',n:me().name});inc('pal');snd('win');n.tick=setInterval(netTick,120)}
+function netOn(n){if(net!==n||n.on)return;n.on=1;clearInterval(n.knock);clearTimeout(n.late);if(isOpen('dNet'))closeD('dNet');$('palN').textContent='';palBar();tell({k:'hi',n:me().name,id:myPid()});inc('pal');snd('win');n.tick=setInterval(netTick,120)}
 function netOff(msg){const n=net;net=null;if(!n)return;clearInterval(n.knock);clearInterval(n.tick);clearTimeout(n.late);try{n.dc?.close();n.pc.close()}catch{}if(G?.vs){G.vs.end=G.vs.end||2;duelEnd()}if(isOpen('dAsk'))closeD('dAsk');palBar();if(msg)toast(msg)}
 function palBar(){$('palBar').hidden=!net?.on;document.body.classList.toggle('pals',!!net?.on);$('bPal').classList.toggle('on',!!net?.on);$('palN').textContent=palName()}
 function tell(o){const n=net;if(!n?.on||n.dc.readyState!=='open')return;const s=JSON.stringify(o),L=15e3;try{if(s.length<L)n.dc.send(s);else for(let i=0,c=Math.ceil(s.length/L);i<c;i++)n.dc.send(JSON.stringify({k:'part',i,c,s:s.slice(i*L,i*L+L)}))}catch{}}
@@ -1449,10 +1451,11 @@ function safeFish(f){ // рисунок друга: только известн�
   const kind=['fish','jelly','crab'].includes(f.kind)?f.kind:'fish';return{id:'pal',kind,t:'',hat:Object.keys(HATS).includes(f.hat)?f.hat:'',name:String(f.name||'Рыбка').slice(0,16),ops,fed:nn(f.fed,0,60),last:Date.now(),x:.5,y:.5}}
 async function palFish(n,l){const was=n.pals,mine=n.pals=[];for(let i=0;i<Math.min(l.length,10);i++){const d=safeFish(l[i]);await new Promise(r=>setTimeout(r,16));if(net!==n||n.pals!==mine)return;const sp=d&&sprite(d.ops,d.kind);if(!sp){mine[i]=null;continue}
   const o=was[i];mine[i]={d,sp,x:o?.x??(i%2?-60:W+60),y:o?.y??H*.4,tx:.5,ty:.5,vx:0,vy:0,dir:1,face:1,ph:R()*9,joy:0,tag:o?0:4,pop:1,pal:1}}}
-function hear(n,s){const sec=Date.now()/1e3|0;if(sec!==n.sec){n.sec=sec;n.cnt=0}const o=JSON.parse(s);if(++n.cnt>120&&o.k!=='part')return; // слишком болтливого друга не слушаем
+function hear(n,s){const sec=Date.now()/1e3|0;if(sec!==n.sec){n.sec=sec;n.cnt=0}const o=JSON.parse(s);if(n.out||++n.cnt>120&&o.k!=='part')return;if((o.k==='say'||o.k==='note')&&isDev()&&foe()?.mute)return; // слишком болтливого друга не слушаем
   if(o.k==='part'){if(!(o.c<=60)||typeof o.s!=='string')return;n.buf=o.i?n.buf+o.s:o.s;if(o.i===o.c-1){const b=n.buf;n.buf='';hear(n,b)}return}
   const X=()=>nn(o.x,0,1)*W,Y=()=>nn(o.y,0,1)*H;
-  ({hi(){n.name=String(o.n||'Друг').slice(0,16);palBar();toast(n.name+' теперь играет с тобой!')},
+  ({hi(){n.name=String(o.n||'Друг').slice(0,16);n.id=pidOk(o.id)?o.id:'n '+n.name;palBar();if(isDev()&&foe()?.ban)return kick();toast(n.name+' теперь играет с тобой!')},
+   out(){netOff('Этот игрок закрыл для тебя вход')},
    fish(){if(Array.isArray(o.l))palFish(n,o.l)},
    pos(){if(Array.isArray(o.p))o.p.slice(0,10).forEach((q,i)=>{const f=n.pals[i];if(f&&q){f.tx=nn(q[0],0,1);f.ty=nn(q[1],0,1);if(+q[2])f.dir=Math.sign(q[2])}});if(Array.isArray(o.m))n.cur=[nn(o.m[0],0,1),nn(o.m[1],0,1),Date.now()]},
    food(){feed(X(),Y(),5,1)},
@@ -1473,7 +1476,7 @@ function petPal(f){f.joy=1.6;f.tag=2.4;for(let i=0;i<3;i++)hearts.push({x:f.x+(R
 function askDuel(){if(!net?.on)return toast('Сначала позови друга');if(Date.now()-(net.asked||0)<4000)return;net.asked=Date.now();tell({k:'duel'});toast('Зовём: '+palName())}
 function duelGo(s){for(const d of[...document.querySelectorAll('dialog[open]')].reverse())if(d.id==='dAcc')enter(acc.cur);else closeD(d.id);G=null;shutKeys();gameOpen('duel',s)}
 $('aYes').onclick=()=>{closeD('dAsk');if(net){net.said=1;tell({k:'duelok'})}};$('aNo').onclick=()=>{closeD('dAsk');tell({k:'duelno'})};
-SAYS.forEach((t,i)=>$('says').append(btn(t,()=>{tell({k:'say',i});inc('hi');toast('Ты: '+t)})));
+SAYS.forEach((t,i)=>$('says').append(btn(t,()=>{if(muted(me()))return toast('У тебя мут от создателя');tell({k:'say',i});inc('hi');toast('Ты: '+t)})));
 $('palGo').onclick=askDuel;$('palEnd').onclick=()=>netOff('Вы больше не вместе');
 function netView(v){$('nHome').hidden=v!=='home';$('nWait').hidden=v!=='wait';$('nCode').hidden=v!=='host'&&v!=='guest';$('nBack').hidden=v!=='host';$('nHint').hidden=v!=='guest';
   $('nT').textContent=v==='host'?'1. Отправь другу эту ссылку':'Отправь этот ответ другу, который тебя позвал';if(v==='host'||v==='guest'){$('nOut').scrollTop=0;$('nCopy').textContent='Скопировать'}}
@@ -1867,7 +1870,7 @@ const PRIZES=[ // картинка, название, что получает и
  [()=>sprite(BOSS.ops).toDataURL(),'Рыбка «Агент Буль»',()=>{keep({t:'',hat:'',x:.5,y:.4,fed:0,last:0,id:'f'+newId(),kind:'fish',name:BOSS.name,ops:BOSS.ops});refill()}],
  [()=>picture(c=>{box(c,'#8a6420',-48,-84,96,78);box(c,'#ffd34d',-45,-81,90,72);box(c,'#8a6420',-33,-69,66,48);box(c,'#8ff0e6',-31,-67,62,44);fishy(c,'#ff7a2f',0,-45,.9)},100,100),'Золотая рама для картины',()=>{}],
  [()=>picture(c=>{ball(c,'#cfe0ea',-16,-66,22,17);ball(c,'#eef6fa',12,-70,26,20);for(const[x,y]of[[-24,-36],[-4,-26],[16,-38],[30,-20],[-14,-10],[8,-6]])star(c,'#ffc61a',x,y,8)},100,100),'Погода «Золотой дождь»',()=>{}]];
-const prize=i=>c0('pz-'+i),SECRETS=['Нажми на футбольный мяч 7 раз подряд. Он станет золотым.','Нажми на люстру 5 раз подряд. Начнётся дискотека.','Нажми на синий стул 5 раз подряд. Он закружится.','В аквариуме нажми 10 раз на якорь возле названия игры. Приплывёт большой гость.','Назови рыбку «Космос». За ней полетят звёзды.'];
+const prize=i=>c0('pz-'+i),SECRETS=['Я в чёрно-белой шкуре\nВаляюсь на полу.\nПинают — не заплачу,\nА в сетку попаду.\nСколько цветов у радуги,\nСтолько раз и тронь.\nСтану я дороже всех\nИ блесну, как огонь.','Вишу вниз головою,\nНе сплю, когда темно.\nСо мною ночью в комнате\nСветло, как днём в кино.\nСкорее дай мне «пять»,\nИ стены станут танцевать!','Есть спинка, но не кот.\nЕсть ножки, но стоит.\nКто делает уроки,\nТот на мне сидит.\nПо разу тронь за каждый\nПальчик на руке,\nИ закружусь я, будто\nЩепка на реке.','Я у имени игры\nСторожу морской покой.\nКорабли держу за дно\nЯ железною рукой.\nСколько пальцев на двух ручках,\nСтолько раз и постучи.\nВеликан на стук приплывёт.\nТолько тише, не кричи!','Там нет ни дна, ни берега,\nНи рыб и ни китов.\nРакеты там летают\nБыстрее всех ветров.\nТы слово отгадай\nИ рыбке имя дай:\nПомчится стайка огоньков\nЗа ней из края в край.'];
 function safeOpen(k){const P=$('safe');P.textContent='';pcTick=null;hitDial=null;$('sfT').textContent=k?'Сейф с диском':'Сейф с кодом';(k?c0('dial')?paperView:dialView:c0('code')?prizeView:codeView)(P);if(!isOpen('dSafe'))openD('dSafe')}
 function codeView(P){let l=[],bad=0;const s=el('div','','slots'),t=el('b','Введи 5 цветов по порядку'),h=el('p'),keys=el('div','','row keys');s.setAttribute('aria-live','polite');
   const show=()=>{s.textContent='';for(let i=0;i<5;i++){const q=HID[l[i]],e=el('i');e.style.background=q?q.q:'';s.append(e)}s.setAttribute('aria-label','Введено: '+(l.map(k=>HID[k].n).join(', ')||'ничего'))};
@@ -1878,7 +1881,7 @@ function codeView(P){let l=[],bad=0;const s=el('div','','slots'),t=el('b','Вв�
 function prizeView(P){const g=el('div','','prizes'),t=el('b'),n=()=>{const k=PRIZES.filter((_,i)=>!prize(i)).length;t.textContent=k?'Осталось открыть: '+k:'Все 10 призов твои!'};
   PRIZES.forEach(([pic,name,give],i)=>{const b=btn('',()=>{if(prize(i))return;st.cnt['pz-'+i]=1;give();keepSet();snd('win');face();n();toast('Приз: '+name+'!')}),face=()=>{b.textContent='';if(prize(i)){const im=new Image();im.src=pic();im.alt='';b.append(im,el('small',name));b.classList.add('up')}else{b.append(el('b','?'));b.setAttribute('aria-label','Открыть приз '+(i+1))}if(prize(i))b.removeAttribute('aria-label')};face();g.append(b)});
   n();P.append(t,g,el('p','Шляпа, корона, сейф и пульт лежат в «Сундуки», раздел «Коллекция». Фон выбирай в магазине, погоду в компьютере.'))}
-function paperView(P){const o=el('ol');SECRETS.forEach(s=>o.append(el('li',s)));const d=el('div','','scroll');d.append(el('h3','Тайная инструкция'),o,el('p','Никому не показывай!'));P.append(d)}
+function paperView(P){const o=el('ol');SECRETS.forEach(s=>o.append(el('li',s)));const d=el('div','','scroll');d.append(el('h3','Тайная инструкция'),o,el('p','Отгадай, что это, и сделай, как сказано. Никому не показывай!'));P.append(d)}
 let hitDial=null;
 function dialView(P){ // диск крутится, метка должна быть под стрелкой; угол считается по часам, поэтому слабый компьютер не мешает
   const S=340,m=paper(S,S,'Диск сейфа'),c=m.getContext('2d'),t=el('b'),C=S/2;let n=0,a0=0,t0=0,z=0,dir=1,red=0;const v=()=>.4+.07*n,wid=()=>(38-3*n)*Math.PI/180,wrap=x=>Math.atan2(Math.sin(x),Math.cos(x)),ang=()=>a0+dir*v()*TAU*(performance.now()-t0)/1e3;
@@ -1985,7 +1988,7 @@ MED[MED.length-1][3]=MED.length-1;
 const got=m=>st.med.includes(m[0])||m[4]()>=m[3],medal=([,n,,,,q,f])=>({m:'metal',n:'медаль '+n,w:92,h:112,f(c){poly(c,'#c9361f',-26,-112,-4,-112,10,-70,-12,-66);poly(c,'#2f6fd0',26,-112,4,-112,-10,-70,12,-66);ball(c,q,0,-44,42);ball(c,q===G1?'#e0a52a':q===G2?'#9fb0bd':'#b06f3c',0,-44,35);ball(c,q===G1?'#ffe9a8':q===G2?'#eef4f8':'#f0c096',0,-44,31);f(c)}});
 /* Уровни. Опыт считается из того, что игрок уже сделал, поэтому старые игроки свой путь не теряют; cnt.xp хранит максимум, уровень не падает */
 const OPEN={yard:[3,'Окно'],net:[5,'Игра с друзьями'],pc:[10,'Компьютер']},needXp=n=>15*n*(n-1); // 3 уровень — 90 очков, 5 — 300, 10 — 1350
-const xpNow=()=>Math.floor(Math.max(c0('xp'),c0('xs')+mine()*15+loot().length*10+st.med.length*10+c0('days')*20+c0('duel')*10+c0('game')*5+c0('photo')*5+c0('eat')*.3+c0('pet')*.2+c0('note')*.1)),level=()=>Math.floor((1+Math.sqrt(1+c0('xp')*4/15))/2),opened=k=>level()>=OPEN[k][0];
+const xpNow=()=>Math.floor(Math.max(c0('xp'),c0('xs')+mine()*15+loot().length*10+st.med.length*10+c0('days')*20+c0('duel')*10+c0('game')*5+c0('photo')*5+c0('eat')*.3+c0('pet')*.2+c0('note')*.1+c0('xg'))),level=(s=st)=>Math.floor((1+Math.sqrt(1+(s.cnt.xp||0)*4/15))/2),opened=k=>level()>=OPEN[k][0];
 function shut(k){if(opened(k))return false;toast(OPEN[k][1]+': откроется на уровне '+OPEN[k][0]+'. Сейчас у тебя уровень '+level()+'. Рисуй, корми рыбок и лови ракушки!');return true}
 let lvOf='',lvWas=0;
 function levels(){if(st.cnt.xs==null)st.cnt.xs=shells();st.cnt.xp=xpNow();const n=level(),a=needXp(n);$('lvN').textContent='Уровень '+n;$('lvP').max=needXp(n+1)-a;$('lvP').value=c0('xp')-a;$('bPal').classList.toggle('shut',!opened('net'));$('rYard').classList.toggle('shut',!opened('yard'));$('rPc').classList.toggle('shut',!opened('pc'));
@@ -2007,14 +2010,23 @@ $('bMed').onclick=()=>{wallOf();openD('dMed')};
 
 /* ---------- Панель создателя: игроки на этом устройстве и подарочные коды ---------- */
 // ponytail: это секрет, а не защита: сервера нет, бан действует только на этом устройстве, код можно подделать. Настоящий бан по сети потребует сервер и вход
-const isDev=()=>acc.list.some(a=>isBoss(a)),isBoss=a=>a.name.trim().toLowerCase()==='cataseqyt',banned=a=>!!(a?.ban&&isDev());
+const isDev=()=>acc.list.some(a=>isBoss(a)),isBoss=a=>a.name.trim().toLowerCase()==='cataseqyt',banned=a=>!!(a?.ban&&isDev()),muted=a=>!!(a?.mute&&isDev());
+// друзья по сети: игра друга присылает случайный номер своего устройства, по нему и узнаём
+const FK='my-aquarium-foes',foes=arr(read(FK).l).filter(f=>f&&typeof f.id==='string').map(f=>({id:f.id.slice(0,24),n:String(f.n||'Друг').slice(0,16),ban:f.ban?1:0,mute:f.mute?1:0})),foe=()=>net?.on&&foes.find(f=>f.id===net.id);
+const pidOk=v=>typeof v==='string'&&/^[a-z0-9]{8,20}$/.test(v),myPid=()=>{const v=read(FK).me,me=pidOk(v)?v:Array.from({length:14},()=>Math.floor(R()*36).toString(36)).join('');write(FK,{me,l:foes});return me};
+function kick(){const n=net;if(!n)return;n.out=1;tell({k:'out'});setTimeout(()=>{if(net===n)netOff(palName()+': бан. Связь закрыта');if(isOpen('dDev'))dev()},300)} // ждём, чтобы друг успел получить ответ
+function giveLv(s,n){const l=level(s),d=needXp(Math.min(l+n,999))-needXp(l);if(d<=0)return;for(const k of['xp','xg'])s.cnt[k]=(s.cnt[k]||0)+d;s.su=1;local(s);later('settings',900,s);hud()} // xg прибавляется к опыту, поэтому дальше уровень растёт от игры как обычно
 function give(s,n,sh){s[sh?'sh':'coins']+=n;s.su=1;local(s);later('settings',900,s);hud()}
 const giftN=()=>{const n=clamp(Math.round(+$('devN').value)||0,1,9999);$('devN').value=n;return n},say=(n,sh)=>sh?many(n,'ракушка','ракушки','ракушек'):many(n,'жемчужина','жемчужины','жемчужин');
 function dev(){
   const g=$('devs');g.textContent='';
-  acc.list.forEach((a,i)=>{const s=stateOf(a.id),li=document.createElement('li'),t=document.createElement('b'),o=document.createElement('small');t.textContent=title(a,i)+(isBoss(a)?' (создатель)':'');o.textContent=(banned(a)?'Забанен. ':'')+say(s.coins)+', '+say(s.sh,1);li.append(t,o);
+  acc.list.forEach((a,i)=>{const s=stateOf(a.id),li=document.createElement('li'),t=document.createElement('b'),o=document.createElement('small');t.textContent=title(a,i)+(isBoss(a)?' (создатель)':'');o.textContent='Уровень '+level(s)+'. '+(banned(a)?'Бан. ':'')+(muted(a)?'Мут. ':'')+say(s.coins)+', '+say(s.sh,1);li.append(t,o);
     for(const sh of[0,1])li.append(btn(sh?'Дать ракушки':'Дать жемчужины',()=>{const n=giftN();give(s,n,sh);dev();toast(title(a,i)+': +'+say(n,sh));snd('coin')}));
-    if(!isBoss(a)){const b=btn(a.ban?'Разбанить':'Забанить',()=>{a.ban=a.ban?0:1;keepAcc();dev();if(a.ban&&a.id===acc.cur){closeD('dDev');openMenu()}},'ban');b.setAttribute('aria-pressed',!!a.ban);li.append(b)}g.append(li)});
+    li.append(btn('Дать уровни',()=>{const n=clamp(Math.round(+$('devL').value)||0,1,50);$('devL').value=n;giveLv(s,n);dev();toast(title(a,i)+': теперь уровень '+level(s));snd('coin')}));
+    if(!isBoss(a)){const m=btn(a.mute?'Размутить':'Замутить',()=>{a.mute=a.mute?0:1;keepAcc();dev()},'mute');m.setAttribute('aria-pressed',!!a.mute);li.append(m);const b=btn(a.ban?'Разбанить':'Забанить',()=>{a.ban=a.ban?0:1;keepAcc();dev();if(a.ban&&a.id===acc.cur){closeD('dDev');openMenu()}},'ban');b.setAttribute('aria-pressed',!!a.ban);li.append(b)}g.append(li)});
+  const F=$('foes'),now=net?.on&&!net.out&&net.id?foe()||{id:net.id,n:palName(),ban:0,mute:0}:0,l=[...new Set([now,...foes.filter(f=>f.ban||f.mute)])].filter(Boolean);F.textContent='';$('foeP').textContent=l.length?'Бан закрывает связь с другом. Мут убирает его фразы и пианино.':'Сейчас никого нет. Когда друг подключится, он появится здесь.';
+  for(const f of l){const li=document.createElement('li'),t=document.createElement('b'),o=document.createElement('small'),set=k=>{f[k]=f[k]?0:1;if(!foes.includes(f))foes.push(f);myPid();if(k==='ban'&&f.ban&&f===now)kick();dev()};t.textContent=f.n;o.textContent=(f===now?'Играет с тобой. ':'')+(f.ban?'Бан. ':'')+(f.mute?'Мут.':'');li.append(t,o);
+    for(const[k,on,off]of[['mute','Замутить','Размутить'],['ban','Забанить','Разбанить']]){const b=btn(f[k]?off:on,()=>set(k),k);b.setAttribute('aria-pressed',!!f[k]);li.append(b)}F.append(li)}
 }
 const ABC='23456789ABCEHKMPTX',tail=s=>{let h=2166136261;for(const c of'рыбка'+s)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;let o='';for(let i=0;i<4;i++){o+=ABC[h%18];h=Math.floor(h/18)}return o};
 const makeCode=(n,sh)=>{let r='';for(let i=0;i<5;i++)r+=ABC[Math.floor(R()*18)];const s=(sh?'M':'P')+n+'-'+r;return s+'-'+tail(s)}; // P жемчужины, M ракушки
