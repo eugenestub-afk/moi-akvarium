@@ -1328,7 +1328,7 @@ $('bFile').onclick=()=>$('file').click();
 const VERS=['Самая первая','Наряды и живые обои','Дно океана и мини-игра','Меню аквариумов','Ракушки и сундуки','Объёмные вещи','Музыка и пароли','Новая, волшебная'];
 VERS.forEach((n,i)=>$('ver').prepend(new Option((i+1)+'. '+n,i+1)));$('ver').selectedIndex=0;
 const verText=()=>{const now=+$('ver').value===VERS.length;$('verT').textContent=now?'Сейчас открыта эта версия.':'Там будет копия твоих аквариумов. Здесь ничего не изменится.';$('vers').querySelector('button').disabled=now};
-$('ver').onchange=verText;verText();$('vers').onsubmit=e=>{e.preventDefault();location.href='old/'+$('ver').value+'.html'};
+$('ver').onchange=verText;verText();$('vers').onsubmit=e=>{e.preventDefault();location.href=''+$('ver').value+'.html'};
 
 /* ---------- Старт ---------- */
 if(!$('dDraw').showModal)document.documentElement.classList.add('old');

@@ -106,12 +106,14 @@ const T = {
   async versions(p, shot) { // каждая старая версия открывается с копией рыбок и не трогает новые сохранения
     await p.waitForTimeout(600); assert(await p.locator('#vers button').isDisabled()); await p.evaluate(() => vers.scrollIntoView()); await shot('36-versions');
     const was = await p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^my-aquarium-(1|accounts)$/.test(k)).sort()));
-    for (let v = 1; v <= 9; v++) {
+    const files = fs.readdirSync(path.join(__dirname, 'old')).filter(f => f.endsWith('.html')).length; assert.equal(await p.locator('#ver option').count(), files + 1, 'каждая прошлая версия есть в списке, новая стоит последней');
+    for (let v = 1; v <= files; v++) {
       await p.selectOption('#ver', String(v)); await p.click('#vers .go'); await p.waitForURL('**/old/' + v + '.html'); await p.waitForTimeout(900); if (v > 3) { await shot('37-old-menu' + v); await enter(p) } await p.waitForTimeout(500); await shot('37-old' + v);
       await p.click('#bList'); assert((await p.locator('#list .nm').evaluateAll(l => l.map(i => i.value))).includes('Моя'), 'рыбка есть в версии ' + v); assert.equal(await p.locator('#list li').count(), 4, 'лишних жителей нет в версии ' + v); await p.locator('#list .nm').first().fill('Старик'); await p.locator('#list .nm').first().press('Enter'); await p.click('#dList [data-close]');
       await p.locator('main .oldv').click(); await p.waitForURL(u => u.pathname === '/'); await p.waitForTimeout(300);
     }
     assert.equal(await p.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^my-aquarium-(1|accounts)$/.test(k)).sort())), was, 'новые сохранения целы');
+    await p.goto(p.url() + 'old/' + files + '.html'); await p.waitForTimeout(900); await p.selectOption('#ver', '10'); await p.click('#vers .go'); await p.waitForURL('**/old/10.html'); await p.goto(new URL('/', p.url()).href); // из старой версии можно уйти в другую старую
     await p.goto(p.url() + 'old/1.html'); await p.waitForTimeout(900); await p.click('#bList'); assert((await p.locator('#list .nm').evaluateAll(l => l.map(i => i.value))).includes('Старик'), 'старая версия помнит своё');
   },
   async art(p, shot) { // картина в комнате: своя картинка сохраняется, два нажатия и потереть открывают секретную кнопку
@@ -309,7 +311,7 @@ const T = {
   }
 };
 (async () => {
-  const srv = http.createServer((q, r) => { const old = /^\/old\/\d\.html$/.test(q.url); if (q.url !== '/' && !old) { r.statusCode = 404; return r.end() } r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(path.join(__dirname, old ? q.url : 'index.html'), 'utf8').replace('PLAY=40', 'PLAY=9').replace('RES=2', 'RES=.4').replace('SHADOW=2048', 'SHADOW=256').replace('PINS=8', 'PINS=3')) }).listen(0), b = await chromium.launch({ args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] });
+  const srv = http.createServer((q, r) => { const old = /^\/old\/\d+\.html$/.test(q.url); if (q.url !== '/' && !old) { r.statusCode = 404; return r.end() } r.setHeader('content-type', 'text/html'); r.end(fs.readFileSync(path.join(__dirname, old ? q.url : 'index.html'), 'utf8').replace('PLAY=40', 'PLAY=9').replace('RES=2', 'RES=.4').replace('SHADOW=2048', 'SHADOW=256').replace('PINS=8', 'PINS=3')) }).listen(0), b = await chromium.launch({ args: ['--disable-features=WebRtcHideLocalIpsWithMdns'] });
   const go = async (f, arg) => {
     const c = await b.newContext({ viewport: { width: 390, height: 780 }, screen: { width: 390, height: 844 }, deviceScaleFactor: 2 }), p = await c.newPage(), errs = [];
     p.setDefaultTimeout(12000); p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(fake, { ...arg, off: shift(arg.day || DAY) }); await p.goto('http://localhost:' + srv.address().port); assert(await p.isVisible('#dAcc'), 'сначала меню'); if (![T.menu, T.versions, T.password, T.net].includes(f)) await enter(p);

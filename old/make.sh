@@ -1,9 +1,14 @@
 #!/bin/sh
-# Сохранить прошлую версию игры: old/make.sh НОМЕР КОММИТ. Потом добавь её строку в список VERS в index.html
+# Сохранить прошлую версию игры: old/make.sh НОМЕР КОММИТ. Перед этим допиши название новой версии в конец списка VERS в index.html
 # Старая версия живёт в своих ключах oldN-aquarium-*, при первом входе туда копируются аквариумы игрока. Основные сохранения она не трогает.
 cd "$(dirname "$0")/.." && git show "$2:index.html" | N="$1" python3 -c '
 import os,sys
 n=os.environ["N"];s=sys.stdin.read();k="old"+n+"-aquarium-";s=s.replace("my-aquarium-",k).replace("href=\"icon.png\"","href=\"../icon.png\"")
+q=chr(39);s=s.replace("location.href="+q+"old/"+q+"+","location.href="+q+q+"+") # список версий внутри старой версии: файлы лежат рядом
+i=s.find("const VERS=[") # список версий: первые N названий из новой игры
+if i>=0:
+  t=open("index.html").read();j=t.index("const VERS=[")+12;l=t[j+1:t.index("];",j)-1].split(q+","+q)
+  s=s[:i]+"const VERS=["+",".join(q+x+q for x in l[:int(n)])+s[s.index("];",i):]
 copy="""<script>
 try{const to="KEY",from="my-aquarium-",get=k=>JSON.parse(localStorage.getItem(from+k)||"null"),put=(k,v)=>localStorage.setItem(to+k,JSON.stringify(v));
 if(!localStorage.getItem(to+"accounts")){const a=get("accounts")||{cur:"1",list:[{id:"1",name:"",c:0}]};a.list=a.list.filter(q=>!q.ban);
