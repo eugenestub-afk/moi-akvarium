@@ -1179,14 +1179,14 @@ function paintSea(){
 const PLAY=40;let G=null,who=0;
 const players=()=>fish.filter(swims);
 const dice=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}; // одинаковое число — одинаковые ракушки у обоих друзей
-const guestFish=i=>({d:{kind:'fish',hat:'',fed:0,name:guests[i].name},sp:sprite(guests[i].ops),ph:0,sp0:1});
+const guestFish=i=>({d:{kind:'fish',hat:'',fed:0,name:guests[i].name,ops:guests[i].ops},sp:sprite(guests[i].ops),ph:0,sp0:1});
 function gameOpen(mode='solo',seed=0){const c=$('gc');if(!isOpen('dGame'))openD('dGame');const w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight,d=Math.min(2,devicePixelRatio||1);c.width=w*d;c.height=h*d;
   G={on:0,mode,ps:[],s:{W:w,H:h,D:d,U:unit(w,h),bg:null,fish:[],food:[],bub:[],hearts:[],cx:c.getContext('2d')}};onStage(G.s,makeBack);gameReady();if(mode==='duel')gameGo(seed)}
 function gameReady(){const p=players(),duo=G.mode==='duo',w=G.s.W,one=i=>{const src=p[(who+i)%Math.max(1,p.length)],f=!src||i&&p.length<2?guestFish(i):src;return{f:{...f,d:{...f.d,fed:Math.min(f.d.fed,20)}},x:w*(duo?.3+i*.4:.5),to:w*(duo?.3+i*.4:.5),dir:1,face:1,hurt:0,life:3,score:0,keys:0}};
   Object.assign(G,{on:0,t:PLAY,wait:0,items:[],next:0,gold:0,tp:{},tx:0,done:0,ps:duo?[one(0),one(1)]:[one(0)]});
-  $('gT').textContent=duo?'Игра вдвоём':'Ловец ракушек';$('gP').textContent=duo?'Игрок 1: стрелки или мышка. Игрок 2: клавиши A и D. На телефоне каждый водит свою рыбку пальцем.':'Води рыбку пальцем, мышкой или стрелками. Лови ракушки, золотая даёт 5. Берегись якорей!';
+  $('gT').textContent=duo?'Игра вдвоём':'Ловец ракушек';$('gP').textContent=duo?'Игрок 1, красный: клавиши A и D. Игрок 2, синий: стрелки. На телефоне игрок 1 водит пальцем по левой половине экрана, игрок 2 по правой.':'Води рыбку пальцем, мышкой или стрелками. Лови ракушки, золотая даёт 5. Берегись якорей!';
   $('gWho').textContent='Играет: '+G.ps.map(q=>q.f.d.name).join(' и ');$('gWho').disabled=p.length<2;$('gWho').hidden=G.mode==='duel';$('gDuo').classList.toggle('shut',!opened('net'));$('gDuo').textContent=duo?'Играть одному':'Вдвоём на одном компьютере';$('gPanel').hidden=false;$('gGo').disabled=false;$('gGo').textContent='Начать';$('gBest').textContent='Рекорд: '+st.best;gameHud()}
-function gameGo(seed){gameReady();G.rnd=dice(seed||R()*1e9);if(G.mode==='duel')G.vs={x:.5,face:1,dir:1,score:0,life:3,end:0,f:palsOf().find(swims)||guestFish(1)};$('gPanel').hidden=true;G.wait=G.mode==='solo'?0:3;G.on=1}
+function gameGo(seed){gameReady();G.rnd=dice(seed||R()*1e9);if(G.mode==='duel')G.vs={x:.5,face:1,dir:1,score:0,life:3,end:0,f:palsOf().find(swims)||guestFish(1)};if(G.vs){const{kind,name,hat,fed,ops}=G.ps[0].f.d;tell({k:'me',f:{kind,name,hat:HATS[hat]?hat:'',fed,ops}});$('gc').setAttribute('aria-label','Рыбка ловит ракушки')}$('gPanel').hidden=true;G.wait=G.mode==='solo'?0:3;G.on=1}
 const lives=n=>'♥'.repeat(n)+'♡'.repeat(3-n);
 function gameHud(){const[a,b]=G.ps,v=G.vs;$('gScore').textContent=a.score;$('gLife').textContent=lives(a.life);$('gLife').setAttribute('aria-label','Жизни: '+a.life);$('gVs').hidden=!b&&!v;if(b)$('gVs').textContent='Игрок 2: '+b.score+' '+lives(b.life);else if(v)$('gVs').textContent=palName()+': '+v.score+' '+lives(v.life);$('gTime').style.transform=`scaleX(${G.t/PLAY})`}
 function gameEnd(){
@@ -1216,15 +1216,18 @@ function gamePaint(){ // paint рисует фон и «+1», предметы �
   paint();const u=U,v=G.vs,tag=(n,x,q)=>{ball(cx,q,x,H*.8-dims(G.ps[0].f,u)[1]*.5-26*u,13*u);cx.fillStyle='#fff';cx.textAlign='center';font(17);cx.fillText(n,x,H*.8-dims(G.ps[0].f,u)[1]*.5-25*u)};
   for(const i of G.items){if(i.k==='anchor'){cx.save();cx.translate(i.x,i.y);cx.rotate(Math.sin(i.a)*.25);cx.scale(u*.62,u*.62);cx.translate(0,44);thing(cx,SH.anchor);cx.restore()}
     else if(i.k==='gold'){ball(cx,'#ffe27a66',i.x,i.y,i.r*1.5);shell(cx,i.x,i.y,i.r*1.15,'#ffd34d','#d98a14')}else shell(cx,i.x,i.y,i.r*1.15)}
-  if(v&&v.life){cx.globalAlpha=.4;drawOne(cx,v.f,(v.px??v.x)*W,H*.8,u,time,Math.abs(v.face)<.15?.15*v.dir:v.face,0,v.f.ph);cx.globalAlpha=1}
+  if(v&&v.life){cx.globalAlpha=.4;drawOne(cx,v.f,(v.px??v.x)*W,H*.8,u,time,Math.abs(v.face)<.15?.15*v.dir:v.face,0,v.f.ph);cx.globalAlpha=1;label(palName(),(v.px??v.x)*W,H*.8-dims(v.f,u)[1]*.5-20*u)}
   G.ps.forEach((q,i)=>{if(!q.life)return;if(!q.hurt||Math.floor(q.hurt*10)%2)drawOne(cx,q.f,q.x,H*.8,u,time,Math.abs(q.face)<.15?.15*q.dir:q.face,q.hurt?Math.sin(q.hurt*20)*.2:0,q.f.ph);if(G.ps[1])tag(i+1,q.x,i?'#2f6fd6':'#d6303a')});
+  if(G.on&&G.wait>0&&G.ps[1])for(const i of[0,1]){cx.globalAlpha=.28;cx.fillStyle=i?'#2f6fd6':'#d6303a';cx.fillRect(i*W/2,0,W/2,H);cx.globalAlpha=1;cx.fillStyle='#fff';cx.textAlign='center';font(24);cx.fillText('Игрок '+(i+1),W*(.25+i*.5),H*.56);font(18);cx.fillText(i?'← →':'A  D',W*(.25+i*.5),H*.56+32)}
   if(G.on&&G.wait>0){font(90);cx.textAlign='center';cx.lineWidth=12;cx.lineJoin='round';cx.strokeStyle='#0b3040';cx.fillStyle='#ffd34d';const n=Math.ceil(G.wait);cx.strokeText(n,W/2,H*.42);cx.fillText(n,W/2,H*.42)}
 }
 $('gGo').onclick=()=>G.mode==='duel'?askDuel():gameGo();
 $('gWho').onclick=()=>{who++;gameReady()};$('gDuo').onclick=()=>{if(shut('net'))return;G.mode=G.mode==='duo'?'solo':'duo';G.vs=null;gameReady()};
-$('gc').onpointerdown=$('gc').onpointermove=e=>{if(!G)return;const x=e.clientX-$('gc').getBoundingClientRect().left,near=()=>G.ps.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a);
-  const q=e.pointerType==='mouse'||!G.ps[1]?G.ps[0]:e.type==='pointerdown'?G.tp[e.pointerId]=near():G.tp[e.pointerId];if(q)q.to=x};
-for(const[t,on]of[['keydown',1],['keyup',0]])addEventListener(t,e=>{const k={ArrowLeft:[0,-1],ArrowRight:[0,1],KeyA:[1,-1],KeyD:[1,1]}[e.code];if(k&&G){const q=G.ps[k[0]]||G.ps[0];if(on)q.keys=k[1];else if(q.keys===k[1])q.keys=0}});
+$('gc').onpointerdown=$('gc').onpointermove=e=>{if(!G)return;const x=e.clientX-$('gc').getBoundingClientRect().left,w=G.s.W;if(!G.ps[1]){G.ps[0].to=x;return}
+  // вдвоём: чья половина экрана, того и рыбка. Она повторяет движение пальца вдвое быстрее, поэтому достаёт до всех краёв
+  if(e.type==='pointerdown'){G.tp[e.pointerId]={q:G.ps[x<w/2?0:1],x}}else{const t=G.tp[e.pointerId];if(t){t.q.to=clamp(t.q.to+(x-t.x)*2,0,w);t.x=x}}};
+$('gc').onpointerup=$('gc').onpointercancel=e=>{if(G)delete G.tp[e.pointerId]};
+for(const[t,on]of[['keydown',1],['keyup',0]])addEventListener(t,e=>{const k={ArrowLeft:[1,-1],ArrowRight:[1,1],KeyA:[0,-1],KeyD:[0,1]}[e.code];if(k&&G){const q=G.ps[k[0]]||G.ps[0];if(on)q.keys=k[1];else if(q.keys===k[1])q.keys=0}});
 $('dGame').addEventListener('close',()=>{if(G?.mode==='duel'&&!G.done)tell({k:'gend',s:G.ps[0].score});G=null});
 $('bPlay').onclick=()=>gameOpen();
 
@@ -1467,6 +1470,7 @@ function hear(n,s){const sec=Date.now()/1e3|0;if(sec!==n.sec){n.sec=sec;n.cnt=0}
    duelno(){toast(palName()+' пока не хочет играть')},
    duelok(){if(n.asked){n.asked=0;const s=1+(R()*1e9|0);tell({k:'go',s});duelGo(s)}},
    go(){if(n.said){n.said=0;duelGo(nn(o.s,1,1e9))}},
+   me(){const v=G?.vs,d=v&&safeFish(o.f),sp=d&&sprite(d.ops,d.kind);if(sp){v.f={d,sp,ph:0,sp0:1};$('gc').setAttribute('aria-label','Рыбка ловит ракушки. '+palName()+' играет за рыбку '+d.name)}},
    gp(){const v=G?.vs;if(v&&!v.end)Object.assign(v,{x:nn(o.x,0,1),dir:o.d<0?-1:1,score:nn(o.s,0,999)|0,life:nn(o.l,0,3)|0})},
    gend(){const v=G?.vs;if(v&&!v.end){v.score=nn(o.s,0,999)|0;v.end=1;duelEnd()}}}[o.k]||(()=>{}))()}
 function palStep(dt){for(const f of palsOf()){const k=Math.min(1,dt*5),dx=f.tx*W-f.x,dy=(f.d.kind==='crab'?ground(f.x,W,H)+H*.05:f.ty*H)-f.y;f.x+=dx*k;f.y+=dy*k;f.vy=clamp(dy*3,-60,60);f.face+=(f.dir-f.face)*Math.min(1,dt*6);f.ph+=dt*(3.2+Math.min(12,Math.abs(dx)*.12)+(f.joy?9:0));f.joy=Math.max(0,f.joy-dt);f.tag=Math.max(0,f.tag-dt);const w=dims(f,U)[0],i=food.findIndex(p=>Math.hypot(p.x-f.x-f.dir*w*.3,p.y-f.y)<w*.25);if(i>=0){food.splice(i,1);snd('eat');f.joy=Math.max(f.joy,.5)}}}
