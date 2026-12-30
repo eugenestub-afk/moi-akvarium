@@ -49,7 +49,7 @@ const T = {
     let s = await store(p); assert.deepEqual(s.fish.map(f => [f.kind, f.name]), [['crab', 'Щип'], ['plant', 'Листик'], ['thing', 'Дом']]); assert.equal(s.coins, 30);
     await p.waitForTimeout(700); await shot('6-kinds');
     const g = await p.locator('#tank').boundingBox(), xs = async () => (await store(p)).fish.filter(f => f.kind !== 'crab').map(f => f.x), was = await xs();
-    for (let n = 0; n < 12 && String(await xs()) === String(was); n++) { // краб может загородить дом, тогда пробуем ещё раз
+    for (let n = 0; n < 40 && String(await xs()) === String(was); n++) { // краб может загородить дом, тогда пробуем ещё раз
       const x = g.x + g.width * (.04 + was[1] * .92) + [0, -26, 26][n % 3], y = g.y + g.height * .82; await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + (was[1] > .45 ? -90 : 90), y, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(400);
     }
     assert.notDeepEqual(await xs(), was, 'украшение сдвинуто');

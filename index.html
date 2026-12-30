@@ -673,12 +673,15 @@ const HATS={
 /* ---------- Объём: плоский рисунок вещи превращается в предмет со светом, бликом и материалом ---------- */
 const MAT={skin:[.9,.4,.008,0,1],stone:[1.5,.1,.16,0],metal:[1,.85,.03,0,1],cloth:[1.1,.06,.1,1,1],wood:[1,.16,.05,2],glass:[.8,1,0,0],soft:[1.15,.3,.04,0,1]}; // рельеф, блик, шероховатость, узор, сгладить плоские тени
 const LS=3,LIT=new Map();
-function lit(q,two){ // каждая вещь считается один раз, дальше это готовая картинка с нулём в (x0,y0)
+function lit(q,two,bg){ // каждая вещь считается один раз, дальше это готовая картинка с нулём в (x0,y0)
   two=!!(q.eye&&two);const key=q.n+two;if(LIT.has(key))return LIT.get(key);
   const hat=!q.w,x0=hat?98:q.w/2+16,y0=hat?104:q.h+14,w=Math.round((hat?170:q.w+32)*LS),h=Math.round((hat?138:q.h+26)*LS),m=mk(w,h),c=m.getContext('2d');
-  c.save();c.scale(LS,LS);c.translate(x0,y0);q.f(c,hat?two:0);c.restore();relief(c,w,h,MAT[q.m||'soft']);m.x0=x0;m.y0=y0;LIT.set(key,m);return m}
-function relief(c,w,h,[bump,gloss,rough,pat,smooth]){ // высота = расстояние до края вещи и до границы цвета, дальше обычный свет сверху слева
-  const I=c.getImageData(0,0,w,h),d=I.data,N=w*h,A=new Float32Array(N),B=new Float32Array(N),H=new Float32Array(N),V=new Float32Array(N),T=new Float32Array(N);
+  c.save();c.scale(LS,LS);c.translate(x0,y0);q.f(c,hat?two:0);c.restore();m.x0=x0;m.y0=y0;const I=c.getImageData(0,0,w,h),M=MAT[q.m||'soft'],done=d=>{if(d!==I.data)I.data.set(d);c.putImageData(I,0,0);if(!LIT.has(key))LIT.set(key,m);return m};
+  if(bg)return bg(I.data,w,h,M).then(done);relief(I.data,w,h,M);return done(I.data)}
+let reliefW; // тот же расчёт в фоновом потоке, чтобы игра не дёргалась; если поток запрещён, считаем здесь
+function reliefBg(d,w,h,M){return new Promise(ok=>{const here=()=>{reliefW=0;relief(d,w,h,M);ok(d)};if(reliefW===0)return here();try{reliefW??=new Worker(URL.createObjectURL(new Blob(['const clamp='+clamp+';'+relief+';onmessage=e=>{relief(...e.data);postMessage(e.data[0])}'],{type:'text/javascript'})));reliefW.onmessage=e=>ok(e.data);reliefW.onerror=here;reliefW.postMessage([d,w,h,M])}catch{here()}})}
+function relief(d,w,h,[bump,gloss,rough,pat,smooth]){ // высота = расстояние до края вещи и до границы цвета, дальше обычный свет сверху слева
+  const N=w*h,A=new Float32Array(N),B=new Float32Array(N),H=new Float32Array(N),V=new Float32Array(N),T=new Float32Array(N);
   for(let i=0;i<N;i++)if(d[i*4+3]>90){A[i]=B[i]=1e3;V[i]=Math.max(d[i*4],d[i*4+1],d[i*4+2],1)}
   const cut=(i,j)=>{if(!A[j])return;let s=0;for(let q=0;q<3;q++)s+=Math.abs(d[i*4+q]/V[i]-d[j*4+q]/V[j]);if(s>.3||Math.abs(V[i]-V[j])>95)B[i]=0};
   for(let i=w;i<N;i++)if(A[i]){cut(i,i-1);cut(i,i-w)}
@@ -695,7 +698,6 @@ function relief(c,w,h,[bump,gloss,rough,pat,smooth]){ // высота = расс
     const nx=(H[i-1]-H[i+1])*.5,ny=(H[i-w]-H[i+w])*.5,l=1/Math.sqrt(nx*nx+ny*ny+1),dif=Math.max(0,(-nx*.42-ny*.68+.6)*l),hz=Math.max(0,(-nx*.24-ny*.4+.88)*l),sp=Math.pow(hz,40)*gloss*190,rim=Math.max(0,1-l*1.6)*.12; // rim — отсвет воды по краю
     let k=.46+dif*.86;if(pat===1)k*=1+.05*Math.sin(x*1.5)*Math.sin(y*1.5);if(pat===2)k*=.88+.24*noise(x/30,y/3.5);k*=1-.1*y/h;
     d[i*4]=d[i*4]*k+sp+20*rim;d[i*4+1]=d[i*4+1]*k+sp+120*rim;d[i*4+2]=d[i*4+2]*k+sp+140*rim}
-  c.putImageData(I,0,0);
 }
 const put3=(c,m)=>c.drawImage(m,-m.x0,-m.y0,m.width/LS,m.height/LS);
 function thing(c,q,t=0,d){c.save();if(q.sw)c.transform(1,0,Math.sin(t*1.4)*q.sw,1,0,0);put3(c,lit(q));q.a?.(c,t,d);c.restore()} // a — живая часть: винт, экран, свет
@@ -841,7 +843,7 @@ new ResizeObserver(()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)retur
   W=w;H=h;D=Math.min(2,devicePixelRatio||1);U=unit(W,H);cv.width=W*D;cv.height=H*D;makeBack();refill();if(warming===1)warm()}).observe(cv);
 function goal(f){f.tx=W*(.1+R()*.8);f.ty=H*(pure?.3+R()*.46:.14+R()*.62);f.wait=4+R()*5}
 let warmN=0,warming=1; // 1 ждёт, 2 идёт, 0 готово
-let litting;async function litAll(){if(litting)return;litting=1;for(const q of[...Object.values(SH),...Object.values(HATS)]){await new Promise(r=>setTimeout(r,40));lit(q,true)}} // вещи готовятся по одной, чтобы игра не замирала
+let litting;async function litAll(){if(litting)return;litting=1;for(const q of[...Object.values(SH),...Object.values(HATS)]){await new Promise(r=>setTimeout(r,30));await lit(q,true,reliefBg)}if(reliefW)reliefW.terminate();reliefW=0;pre3()} // вещи готовятся по одной, чтобы игра не замирала
 async function warm(){warming=2;const run=++warmN;for(const d of[...guests,...st.fish]){await new Promise(r=>setTimeout(r,16));if(run!==warmN)return;if(d.kind!=='shop')sprite(d.ops,d.kind);refill()}warming=0;refill();
   litAll();$('cPic').src=portrait({d:{kind:'fish'},sp:sprite(guests[0].ops)});if(isOpen('dAcc')&&typeof read(picKey(st.id))!=='string'){snapTank();const i=acc.list.indexOf(me()),im=$('accs').querySelectorAll('img')[i];if(im)im.src=read(picKey(st.id))}}
 function refill(){ // привести живых жителей к сохранённым данным
@@ -914,7 +916,7 @@ cv.onpointermove=e=>{if(!e.buttons)return;const[x,y]=pos(e);path+=Math.hypot(x-l
   [lx,ly]=[x,y];const f=at(x,y);if(f){if(held)held=f;if(path>22){path=0;pet(f,x,y)}}};
 cv.addEventListener('pointermove',e=>{if(net?.on){const[x,y]=pos(e);net.my=[+(x/W).toFixed(4),+(y/H).toFixed(4)]}});
 cv.onpointerup=cv.onpointercancel=e=>{const f=drag;held=drag=null;if(f?.moved)keep(f.d);else if(f&&e.type==='pointerup')MAGIC[f.d.t]?.(f)}; // нажали и не двигали — вещь колдует
-function loop(n){const real=(n-then)/1000||0,dt=Math.min(.05,real);then=n;if(bg&&!document.querySelector('dialog[open]')){step(dt);paint()}else if(G&&isOpen('dGame')){gameStep(dt);if(G)onStage(G.s,gamePaint)}else if(wp&&isOpen('dWall'))onStage(wp,()=>{step(dt);paint()});else if(isOpen('dAva'))avaLoop(dt);else if(isOpen('dYard'))yardLoop(dt);else if(isOpen('dBall'))ballLoop(dt);else if(isOpen('dSub'))subLoop(dt);else if(isOpen('dPC'))pcTick?.(Math.min(.2,real));else if(isOpen('dSafe'))pcTick?.(Math.min(.2,real));else if(isOpen('dRoom'))roomLoop(dt,real);evtTick(real);requestAnimationFrame(loop)}
+function loop(n){if(n-then<10)return requestAnimationFrame(loop);const real=(n-then)/1000||0,dt=Math.min(.05,real);then=n;if(bg&&!document.querySelector('dialog[open]')){step(dt);paint()}else if(G&&isOpen('dGame')){gameStep(dt);if(G)onStage(G.s,gamePaint)}else if(wp&&isOpen('dWall'))onStage(wp,()=>{step(dt);paint()});else if(isOpen('dAva'))avaLoop(dt);else if(isOpen('dYard'))yardLoop(dt);else if(isOpen('dBall'))ballLoop(dt);else if(isOpen('dSub'))subLoop(dt);else if(isOpen('dPC'))pcTick?.(Math.min(.2,real));else if(isOpen('dSafe'))pcTick?.(Math.min(.2,real));else if(isOpen('dRoom'))roomLoop(dt,real);evtTick(real);requestAnimationFrame(loop)}
 
 /* ---------- Экран рисования ---------- */
 const pad=$('pad'),pc=pad.getContext('2d');let base=render([]),tool='pen',col='#ff7a2f',wid=16,live=null,draft=null,cur;const blank=()=>({ops:[],name:'',kind:'fish'});cur=draft=blank();
@@ -1602,14 +1604,15 @@ const hash3=(x,y,z)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)+Math.i
 function nz3(x,y,z){const a=Math.floor(x),b=Math.floor(y),c=Math.floor(z),s=t=>t*t*(3-2*t),u=s(x-a),v=s(y-b),w=s(z-c),l=(p,q,t)=>p+(q-p)*t,e=k=>l(l(hash3(a,b,k),hash3(a+1,b,k),u),l(hash3(a,b+1,k),hash3(a+1,b+1,k),u),v);return l(e(c),e(c+1),w)}
 const fbj=(x,y,z)=>nz3(x,y,z)*.55+nz3(x*2.1,y*2.1,z*2.1)*.3+nz3(x*4.3,y*4.3,z*4.3)*.15,sst=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 // часть: {a,b,ra,rb,k} — капсула, {a,r:[x,y,z],k} — сплюснутый шар; k — насколько мягко она сливается с соседями
-function sdPart(q,x,y,z){const a=q.a;x-=a[0];y-=a[1];z-=a[2];if(q.r){const r=q.r,k0=Math.hypot(x/r[0],y/r[1],z/r[2]),k1=Math.hypot(x/r[0]/r[0],y/r[1]/r[1],z/r[2]/r[2]);q.t=0;return k1?k0*(k0-1)/k1:-Math.min(...r)}
-  const b=q.b,X=b[0]-a[0],Y=b[1]-a[1],Z=b[2]-a[2],t=clamp((x*X+y*Y+z*Z)/(X*X+Y*Y+Z*Z||1),0,1);q.t=t;return Math.hypot(x-X*t,y-Y*t,z-Z*t)-(q.ra+(q.rb-q.ra)*t)}
+function sdPart(q,x,y,z){const a=q.a;x-=a[0];y-=a[1];z-=a[2];if(q.r){const r=q.r,u=x/r[0],v=y/r[1],w=z/r[2],k0=Math.sqrt(u*u+v*v+w*w),u1=u/r[0],v1=v/r[1],w1=w/r[2],k1=Math.sqrt(u1*u1+v1*v1+w1*w1);q.t=0;return k1?k0*(k0-1)/k1:-Math.min(...r)}
+  const b=q.b,X=b[0]-a[0],Y=b[1]-a[1],Z=b[2]-a[2],t=clamp((x*X+y*Y+z*Z)/(X*X+Y*Y+Z*Z||1),0,1);q.t=t;x-=X*t;y-=Y*t;z-=Z*t;return Math.sqrt(x*x+y*y+z*z)-(q.ra+(q.rb-q.ra)*t)}
 function sdAll(P,x,y,z){let d=9;for(const q of P){const e=sdPart(q,x,y,z),k=q.k||.02,h=Math.max(k-Math.abs(d-e),0)/k;d=Math.min(d,e)-h*h*k*.25}return d}
 const geo=()=>({v:[],i:[],n:0,put(p,n,c,d,k){this.v.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],c[3]||0,d?d[0]:0,d?d[1]:0,d?d[2]:0,k?k[0]:0,k?k[1]:0,k?k[2]:0,k?k[3]:0);return this.n++}}); // место, нормаль, цвет и длина шерсти, куда лежит шерсть, движение
 function blob(G,P,lo,hi,h,paint){ // сетка вокруг мягкого тела (surface nets)
   const N=[0,1,2].map(i=>Math.ceil((hi[i]-lo[i])/h)+1),[X,Y,Z]=N,F=new Float32Array(X*Y*Z),id=new Int32Array(X*Y*Z).fill(-1),at=(x,y,z)=>x+X*(y+Y*z);
   for(let z=0;z<Z;z+=4)for(let y=0;y<Y;y+=4)for(let x=0;x<X;x+=4){const far=sdAll(P,lo[0]+(x+1.5)*h,lo[1]+(y+1.5)*h,lo[2]+(z+1.5)*h),skip=Math.abs(far)>h*4.5;for(let c=z;c<Math.min(Z,z+4);c++)for(let b=y;b<Math.min(Y,y+4);b++)for(let a=x;a<Math.min(X,x+4);a++)F[at(a,b,c)]=skip?far:sdAll(P,lo[0]+a*h,lo[1]+b*h,lo[2]+c*h)} // далеко от тела считать незачем
-  for(let z=0;z<Z-1;z++)for(let y=0;y<Y-1;y++)for(let x=0;x<X-1;x++){let s=0,n=0;const c=[0,0,0];for(let j=0;j<8;j++)if(F[at(x+(j&1),y+(j>>1&1),z+(j>>2))]<0)s++;if(!s||s===8)continue;
+  const O=[0,1,X,X+1,X*Y,X*Y+1,X*Y+X,X*Y+X+1];
+  for(let z=0;z<Z-1;z++)for(let y=0;y<Y-1;y++)for(let x=0,i=at(0,y,z);x<X-1;x++,i++){let s=0,n=0;for(let j=0;j<8;j++)if(F[i+O[j]]<0)s++;if(!s||s===8)continue;const c=[0,0,0];
     for(let j=0;j<8;j++)for(const b of[1,2,4])if(!(j&b)){const A=F[at(x+(j&1),y+(j>>1&1),z+(j>>2))],m=j|b,B=F[at(x+(m&1),y+(m>>1&1),z+(m>>2))];if(A<0===B<0)continue;const t=A/(A-B);c[0]+=(j&1)+(b===1?t:0);c[1]+=(j>>1&1)+(b===2?t:0);c[2]+=(j>>2)+(b===4?t:0);n++}
     const p=[lo[0]+(x+c[0]/n)*h,lo[1]+(y+c[1]/n)*h,lo[2]+(z+c[2]/n)*h],e=h*.6,g=N3([sdAll(P,p[0]+e,p[1],p[2])-sdAll(P,p[0]-e,p[1],p[2]),sdAll(P,p[0],p[1]+e,p[2])-sdAll(P,p[0],p[1]-e,p[2]),sdAll(P,p[0],p[1],p[2]+e)-sdAll(P,p[0],p[1],p[2]-e)]);
     let q=P[0],d=9;for(const o of P){const v=sdPart(o,...p);if(v<d){d=v;q=o}}sdPart(q,...p);const w=paint(p,g,q,q.t);id[at(x,y,z)]=G.put(p,g,w[0],w[1],w[2])}
@@ -1652,36 +1655,44 @@ c=pow(max(c,0.),vec3(2.2));gl_FragColor=vec4(tone(sea(c,N,g,c*vK.z)),1);}`.repla
 const SHADOW=2048;
 function world3(cv3){
   let g=null;try{g=cv3.getContext('webgl',{antialias:true,alpha:false})}catch{}if(!g)return null;
-  const prog=(v,f,AT=['a','n','e'])=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const q=g.createShader(t);g.shaderSource(q,s);g.compileShader(q);if(!g.getShaderParameter(q,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(q));g.attachShader(p,q)}AT.forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);const u={};for(let i=0;i<g.getProgramParameter(p,g.ACTIVE_UNIFORMS);i++){const n=g.getActiveUniform(p,i).name;u[n]=g.getUniformLocation(p,n)}return{p,u}};
+  const prog=(v,f,AT=['a','n','e'])=>{const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const q=g.createShader(t);g.shaderSource(q,s);g.compileShader(q);g.attachShader(p,q)}AT.forEach((n,i)=>g.bindAttribLocation(p,i,n));g.linkProgram(p);return{p,u:{},c:{},n:-1}}; // ничего не ждём: браузер собирает все программы сразу
   const MA=['a','n','c','d','k'],DS=`precision highp float;varying vec3 wP,lP;uniform float m;void main(){vec4 e=fract(gl_FragCoord.z*vec4(1.,255.,65025.,16581375.));e-=e.yzww*vec4(1./255.,1./255.,1./255.,0.);gl_FragColor=e;}`,P=prog(VS,FS),Q=prog(VS,DS),lib=FS.split('void main')[0],FP=prog(MV,lib+FF,MA),SP=prog(MV,lib+SF,MA),DP=prog(MV,DS,MA);
   const v=[],box=[],sph=[],fine=[];const put=(l,a,n,e)=>{l.push(v.length/7);v.push(...a,...n,e)};
   for(const[n,s,t]of[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,1,0],[0,0,1]],[[0,1,0],[1,0,0],[0,0,1]],[[0,-1,0],[1,0,0],[0,0,1]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[1,0,0],[0,1,0]]])for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])put(box,[0,1,2].map(i=>(n[i]+s[i]*a+t[i]*b)/2),n,0);
   for(const[l,q,m]of[[sph,5,18],[fine,14,48]]){const rows=[];for(let i=0;i<=q;i++)rows.push([-Math.PI/2+i*Math.PI/2/q,0]);for(let i=0;i<=q;i++)rows.push([i*Math.PI/2/q,1]);const pt=(r,j)=>{const[b,e]=rows[r],a=j/m*TAU,n=[Math.cos(b)*Math.cos(a),Math.sin(b),Math.cos(b)*Math.sin(a)];return[n,n,e]};
   for(let r=0;r<2*q+1;r++)for(let j=0;j<m;j++)for(const[a,b]of[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]])put(l,...pt(r+a,j+b))}
-  const base=g.createBuffer(),point=(b,l,sz)=>{g.bindBuffer(g.ARRAY_BUFFER,b);for(let i=0;i<5;i++)l[i]?(g.enableVertexAttribArray(i),g.vertexAttribPointer(i,l[i][0],g.FLOAT,false,sz,l[i][1])):g.disableVertexAttribArray(i)},own=()=>point(base,[[3,0],[3,12],[1,24]],28);g.bindBuffer(g.ARRAY_BUFFER,base);g.bufferData(g.ARRAY_BUFFER,new Float32Array(v),g.STATIC_DRAW);own();
-  const big=g.getExtension('OES_element_index_uint'),mesh=G=>{const v=g.createBuffer(),i=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,v);g.bufferData(g.ARRAY_BUFFER,new Float32Array(G.v),g.STATIC_DRAW);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,i);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new(big&&G.n>65535?Uint32Array:Uint16Array)(G.i),g.STATIC_DRAW);own();return{v,i,n:G.i.length,t:big&&G.n>65535?g.UNSIGNED_INT:g.UNSIGNED_SHORT}},kept={},keep=(k,f)=>kept[k]??=mesh(f()); // сетка строится один раз
-  const Z2=[0,0],Z4=[0,0,0,0];
-  function drawMesh(o,VP,main,env,cam){const pr=main?o.fur?FP:SP:DP,u=pr.u;g.useProgram(pr.p);g.uniformMatrix4fv(u.VP,false,VP);if(main)light(u,env,cam);g.uniform1f(u.T,env.t||0);g.uniform3fv(u.eye,cam.eye);g.uniformMatrix4fv(u.M,false,o.M);g.uniform1f(u.br,o.br||0);g.uniform1f(u.bl,o.bl||0);g.uniform4fv(u.lg,o.lg||Z4);g.uniform4fv(u.wv,o.wv||Z4);g.uniform2fv(u.sw,o.sw||Z2);g.uniform1f(u.kp,o.kp||0);g.uniform1f(u.mt,o.mt||0);
-    if(main&&!o.fur){g.uniform1f(u.bp,o.bp||0);g.uniform3fv(u.tn,o.c||[1,1,1])}g.disable(g.BLEND);g.disable(g.CULL_FACE);point(o.g.v,[[3,0],[3,12],[4,24],[3,40],[4,52]],68);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,o.g.i);const N=o.fur&&main?o.ly||(q3<.7?Math.ceil(FUR/2):FUR):1;if(N>1)g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);
-    for(let i=0;i<N;i++){g.uniform1f(u.H,N>1?i/(N-1):0);g.drawElements(g.TRIANGLES,o.g.n,o.g.t,0)}g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);own()}
-  let SVm=null;const light=(u,env,cam)=>{for(const k of['sunC','sky','gnd','fogC','l1','l1C','l2','l2C','fwd'])g.uniform3fv(u[k],env[k]||[0,0,0]);g.uniform3fv(u.sun,env.sun);g.uniform3fv(u.eye,cam.eye);g.uniform1f(u.wet,env.wet||0);g.uniform1f(u.lmp,env.lmp||0);g.uniform1f(u.fogD,env.fogD||0);g.uniform1f(u.snow,env.snow||0);g.uniform1f(u.T,env.t||0);g.uniform1f(u.soft,env.soft||.012);g.uniformMatrix4fv(u.SV,false,SVm);g.uniform1i(u.sm,0);g.uniform1i(u.tx,1)};
+  let cur=null;const base=g.createBuffer(),point=(b,l,sz)=>{g.bindBuffer(g.ARRAY_BUFFER,b);for(let i=0;i<5;i++)l[i]?(g.enableVertexAttribArray(i),g.vertexAttribPointer(i,l[i][0],g.FLOAT,false,sz,l[i][1])):g.disableVertexAttribArray(i)},own=()=>{cur=null;point(base,[[3,0],[3,12],[1,24]],28)};g.bindBuffer(g.ARRAY_BUFFER,base);g.bufferData(g.ARRAY_BUFFER,new Float32Array(v),g.STATIC_DRAW);own();
+  const big=g.getExtension('OES_element_index_uint'),mesh=G=>{const v=g.createBuffer(),i=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,v);g.bufferData(g.ARRAY_BUFFER,new Float32Array(G.v),g.STATIC_DRAW);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,i);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new(big&&G.n>65535?Uint32Array:Uint16Array)(G.i),g.STATIC_DRAW);own();const V=G.v,lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9];let R2=0,fl=0;for(let j=0;j<V.length;j+=17){for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],V[j+k]);hi[k]=Math.max(hi[k],V[j+k])}fl=Math.max(fl,V[j+9])}const C=lo.map((v,k)=>(v+hi[k])/2);for(let j=0;j<V.length;j+=17)R2=Math.max(R2,(V[j]-C[0])**2+(V[j+1]-C[1])**2+(V[j+2]-C[2])**2);return{C,R:Math.sqrt(R2)+fl*1.4,v,i,n:G.i.length,t:big&&G.n>65535?g.UNSIGNED_INT:g.UNSIGNED_SHORT}},kept={},keep=(k,f)=>kept[k]??=mesh(f()); // сетка строится один раз
+  const Z2=[0,0],Z3=[0,0,0],N1=[-1,0,0],S0=[1,.013,.021],Z4=[0,0,0,0];
+  // одинаковые значения второй раз не отправляем: у каждой программы своя память c
+  const u1=(p,k,v)=>{if(p.c[k]!==v){p.c[k]=v;g.uniform1f(p.u[k],v)}},uv=(p,k,v)=>{const o=p.c[k];if(o){let i=v.length;while(i--&&o[i]===v[i]);if(i<0)return}p.c[k]=[...v];g['uniform'+v.length+'fv'](p.u[k],v)};
+  let now=null,frame=0,blend=-1,cull=-1;const use=(pr,VP,main,env,cam)=>{if(now!==pr){now=pr;g.useProgram(pr.p)}if(pr.n!==frame){pr.n=frame;g.uniformMatrix4fv(pr.u.VP,false,VP);if(main)light(pr,env,cam)}},side=(b,c)=>{if(b!==blend)(blend=b)?g.enable(g.BLEND):g.disable(g.BLEND);if(c!==cull)(cull=c)?g.enable(g.CULL_FACE):g.disable(g.CULL_FACE)};
+  // виден ли предмет: шар вокруг него против четырёх боковых граней кадра
+  const planes=V=>[[1,0],[-1,0],[1,1],[-1,1]].map(([q,k])=>{const p=[0,1,2,3].map(i=>V[i*4+3]+q*V[i*4+k]),l=Math.hypot(p[0],p[1],p[2]);return p.map(v=>v/l)});
+  const seen=(F,o)=>{let x,y,z,r;if(o.k===2){const{A,B}=o;x=(A[0]+B[0])/2;y=(A[1]+B[1])/2;z=(A[2]+B[2])/2;r=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])/2+Math.max(o.r0,o.r1)*Math.max(1,o.flat||1)}
+    else{const M=o.M,a=M[0]*M[0]+M[1]*M[1]+M[2]*M[2],b=M[4]*M[4]+M[5]*M[5]+M[6]*M[6],c=M[8]*M[8]+M[9]*M[9]+M[10]*M[10];x=M[12];y=M[13];z=M[14];if(o.k===3){if(o.kp||o.mt===4)return 1;const C=o.g.C;x+=M[0]*C[0]+M[4]*C[1]+M[8]*C[2];y+=M[1]*C[0]+M[5]*C[1]+M[9]*C[2];z+=M[2]*C[0]+M[6]*C[1]+M[10]*C[2];r=o.g.R*Math.sqrt(Math.max(a,b,c))*(o.wv||o.sw||o.lg||o.br?1.6:1.02)}else r=o.k?Math.sqrt(Math.max(a,b,c)):Math.sqrt(a+b+c)/2}
+    r+=.01;for(const p of F)if(p[0]*x+p[1]*y+p[2]*z+p[3]<-r)return 0;return 1};
+  function drawMesh(o,VP,main,env,cam){const pr=main?o.fur?FP:SP:DP,u=pr.u;use(pr,VP,main,env,cam);u1(pr,'T',env.t||0);uv(pr,'eye',cam.eye);g.uniformMatrix4fv(u.M,false,o.M);u1(pr,'br',o.br||0);u1(pr,'bl',o.bl||0);uv(pr,'lg',o.lg||Z4);uv(pr,'wv',o.wv||Z4);uv(pr,'sw',o.sw||Z2);u1(pr,'kp',o.kp||0);u1(pr,'mt',o.mt||0);
+    if(main&&!o.fur){u1(pr,'bp',o.bp||0);uv(pr,'tn',o.c||[1,1,1])}side(0,0);if(cur!==o.g){cur=o.g;point(o.g.v,[[3,0],[3,12],[4,24],[3,40],[4,52]],68);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,o.g.i)}const N=o.fur&&main?o.ly||(q3<.7?Math.ceil(FUR/2):FUR):1;if(N>1)g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);
+    for(let i=0;i<N;i++){u1(pr,'H',N>1?i/(N-1):0);g.drawElements(g.TRIANGLES,o.g.n,o.g.t,0)}if(N>1)g.disable(g.SAMPLE_ALPHA_TO_COVERAGE)}
+  let SVm=null;const light=(pr,env,cam)=>{const u=pr.u;for(const k of['sunC','sky','gnd','fogC','l1','l1C','l2','l2C','fwd'])uv(pr,k,env[k]||Z3);uv(pr,'sun',env.sun);uv(pr,'eye',cam.eye);u1(pr,'wet',env.wet||0);u1(pr,'lmp',env.lmp||0);u1(pr,'fogD',env.fogD||0);u1(pr,'snow',env.snow||0);u1(pr,'T',env.t||0);u1(pr,'soft',env.soft||.012);g.uniformMatrix4fv(u.SV,false,SVm);g.uniform1i(u.sm,0);g.uniform1i(u.tx,1)};
   const target=(w,h)=>{const t=g.createTexture(),f=g.createFramebuffer(),d=g.createRenderbuffer();g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,w,h,0,g.RGBA,g.UNSIGNED_BYTE,null);for(const[k,q]of[[g.TEXTURE_MIN_FILTER,w>1000?g.NEAREST:g.LINEAR],[g.TEXTURE_MAG_FILTER,w>1000?g.NEAREST:g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,q);
     g.bindRenderbuffer(g.RENDERBUFFER,d);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT16,w,h);g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d);return{t,f,w,h}};
-  const SZ=Math.min(SHADOW,g.getParameter(g.MAX_TEXTURE_SIZE)),shadow=target(SZ,SZ);
+  const SZ=Math.min(SHADOW,g.getParameter(g.MAX_TEXTURE_SIZE)),ready=()=>{for(const q of[P,Q,FP,SP,DP]){if(!g.getProgramParameter(q.p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(q.p));for(let i=0;i<g.getProgramParameter(q.p,g.ACTIVE_UNIFORMS);i++){const n=g.getActiveUniform(q.p,i).name;q.u[n]=g.getUniformLocation(q.p,n)}}shadow=target(SZ,SZ)};let shadow;
   const upload=(t,src)=>{t=t||(()=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);for(const[k,q]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,q);return t})();g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,src);return t};
   g.enable(g.DEPTH_TEST);g.blendFunc(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA);
   function draw(L,cam,env,to){
     const S=env.sun,c=env.at||[0,0,0],r=env.size,SV=mul4(orth4(r,1,r*5),look4(A3(c,S,r*2.5),c));SVm=SV;let sub=0;
-    const pass=(pr,VP,main)=>{const u=pr.u;g.useProgram(pr.p);g.uniformMatrix4fv(u.VP,false,VP);
-      if(main){light(u,env,cam);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,shadow.t);g.activeTexture(g.TEXTURE1)}
-      for(const o of L){if(!main&&(o.ns||o.m===13||o.m===14||o.al<1))continue;const k=o.k;if(k===3){drawMesh(o,VP,main,env,cam);sub=1;continue}if(sub){g.useProgram(pr.p);sub=0}g.uniform1f(u.kind,k);
-        if(k===2){g.uniform3fv(u.A,o.A);g.uniform3fv(u.B,o.B);g.uniform3fv(u.S,o.S||[1,.013,.021]);g.uniform3f(u.rr,o.r0,o.r1,o.flat||1)}else g.uniformMatrix4fv(u.M,false,o.M);
-        if(main){if(env.wet)g.uniform1f(u.wet,o.dry?0:1);g.uniform1f(u.m,o.m||0);g.uniform3fv(u.col,o.c);g.uniform3fv(u.c2,o.c2||[-1,0,0]);g.uniform1f(u.al,o.al??1);g.uniform1f(u.gl,o.g??.1);g.uniform1f(u.lit,o.lit||0);if(o.tex)g.bindTexture(g.TEXTURE_2D,o.tex);if(o.al<1){g.enable(g.BLEND);if(k===1)g.enable(g.CULL_FACE);else g.disable(g.CULL_FACE)}else{g.disable(g.BLEND);g.disable(g.CULL_FACE)}}
+    frame++;const pass=(pr,VP,main)=>{const u=pr.u,F=planes(VP);use(pr,VP,main,env,cam);
+      if(main){g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,shadow.t);g.activeTexture(g.TEXTURE1)}
+      for(const o of L){if(!main&&(o.ns||o.m===13||o.m===14||o.al<1)||!seen(F,o))continue;const k=o.k;if(k===3){drawMesh(o,VP,main,env,cam);continue}use(pr,VP,main,env,cam);if(cur)own();u1(pr,'kind',k);
+        if(k===2){g.uniform3fv(u.A,o.A);g.uniform3fv(u.B,o.B);uv(pr,'S',o.S||S0);g.uniform3f(u.rr,o.r0,o.r1,o.flat||1)}else g.uniformMatrix4fv(u.M,false,o.M);
+        if(main){if(env.wet)u1(pr,'wet',o.dry?0:1);u1(pr,'m',o.m||0);uv(pr,'col',o.c);uv(pr,'c2',o.c2||N1);u1(pr,'al',o.al??1);u1(pr,'gl',o.g??.1);u1(pr,'lit',o.lit||0);if(o.tex)g.bindTexture(g.TEXTURE_2D,o.tex);o.al<1?side(1,k===1?1:0):side(0,0)}
         const q=k===0?box:o.fine?fine:sph;g.drawArrays(g.TRIANGLES,q[0],q.length)}};
-    g.disable(g.BLEND);g.disable(g.CULL_FACE);g.bindFramebuffer(g.FRAMEBUFFER,shadow.f);g.viewport(0,0,SZ,SZ);g.clearColor(1,1,1,1);g.clear(16640);pass(Q,SV,0);
+    side(0,0);g.bindFramebuffer(g.FRAMEBUFFER,shadow.f);g.viewport(0,0,SZ,SZ);g.clearColor(1,1,1,1);g.clear(16640);pass(Q,SV,0);
     g.bindFramebuffer(g.FRAMEBUFFER,to?to.f:null);const w=to?to.w:cv3.width,hh=to?to.h:cv3.height;g.viewport(0,0,w,hh);g.clear(16640);
     pass(P,mul4(persp4(cam.fov,w/hh,.1,140),look4(cam.eye,cam.at)),1)}
-  return{g,draw,target,upload,mesh,keep}}
+  return{g,draw,target,upload,mesh,keep,ready}}
 const cap=(A,B,r0,r1,c,o)=>({k:2,A,B,r0,r1,c,...o});
 const mbox=(x,y,z,w,h,d,ry=0)=>{const c=Math.cos(ry),s=Math.sin(ry);return new Float32Array([w*c,0,-w*s,0,0,h,0,0,d*s,0,d*c,0,x,y,z,1])};
 const cube=(x,y,z,w,h,d,c,o)=>({k:0,M:mbox(x,y,z,w,h,d,o?.ry),c,...o}),orb=(p,r,c,o)=>{const q=o?.rot||[1,0,0,0,1,0,0,0,1];return{k:1,M:new Float32Array([q[0]*r,q[1]*r,q[2]*r,0,q[3]*r,q[4]*r,q[5]*r,0,q[6]*r,q[7]*r,q[8]*r,0,...p,1]),c,...o}};
@@ -1881,8 +1892,9 @@ function secretGo(k){pressK[k]=1;snd('bounce');if(level()<15)return toast('На�
 /* ---------- Комната на экране, вид из окна и компьютер ---------- */
 const RES=2,g3=$('g3');let q3=1,slow3=.016,glBad=0,sway=[0,0],aim=[0,0],pan=0,pan1=0,grab3=null;
 const yards={};
-function gl3(){if(W3D||glBad)return W3D;try{W3D=world3(g3)}catch{W3D=null}if(!W3D)glBad=1;return W3D}
-g3.addEventListener('webglcontextlost',e=>{e.preventDefault();W3D=null;glBad=1});g3.addEventListener('webglcontextrestored',()=>{W3D=upTex=null;glBad=0;room=null;flr=0;if(isOpen('dRoom'))roomFill()});
+let early=null;function pre3(){if(!early&&!W3D&&!glBad)try{early=world3(g3)}catch{}} // шейдеры собираются, пока игрок смотрит на аквариум
+function gl3(){if(W3D||glBad)return W3D;pre3();try{early?.ready();W3D=early}catch{W3D=null}early=null;if(!W3D)glBad=1;return W3D}
+g3.addEventListener('webglcontextlost',e=>{e.preventDefault();W3D=early=null;glBad=1});g3.addEventListener('webglcontextrestored',()=>{W3D=upTex=null;glBad=0;room=null;flr=0;if(isOpen('dRoom'))roomFill()});
 function fit3(dt){slow3+=(dt-slow3)*.04;if(slow3>.03&&q3>.45){q3*=.8;slow3=.016} // слабый компьютер — картинка проще, зато плавно
   const d=Math.min(RES,devicePixelRatio||1)*q3,w=Math.max(2,Math.round(g3.clientWidth*d)),h=Math.max(2,Math.round(g3.clientHeight*d));if(g3.width!==w||g3.height!==h){g3.width=w;g3.height=h}return w/h}
 function roomFill(){const g=gl3();$('no3').hidden=!!g;if(!g)return;const c=mk(900,504);if(wallArt.id!==st.id)wallArt.im=null;
